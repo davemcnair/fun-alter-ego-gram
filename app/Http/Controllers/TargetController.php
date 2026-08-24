@@ -200,7 +200,9 @@ class TargetController extends Controller
             'dto_build_ms' => $dtoMs,
         ]);
 
-        return view('targets.show', ['dto' => $dto]);
+        return view('targets.show', [
+            'dto' => $dto,
+        ]);
     }
 
 //    public function progress(Target $target)

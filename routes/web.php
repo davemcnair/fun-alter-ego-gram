@@ -1,9 +1,9 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\TargetController;
 use App\Http\Controllers\PatternController;
+use App\Http\Controllers\TargetController;
 use App\Http\Controllers\WordController;
+use Illuminate\Support\Facades\Route;
 
 // Web: UI pages only. All actions are under /api/*
 Route::resource('targets', TargetController::class)->only(['index','show','store']);

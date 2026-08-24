@@ -1,7 +1,7 @@
 {{-- resources/views/targets/show/_alter_egos.blade.php --}}
 <div class="card">
     <h3 class="word-matches-header">
-        Alter Egos - showing <span x-text="filteredPhrasesCount"></span>of {{ $dto->alterEgosCount }}
+        Alter Egos - showing <span x-text="filteredPhrasesCount"></span> of <span x-text="alterEgosCount">{{ $dto->alterEgosCount }}</span>
     </h3>
     <h4>
         <span class="alter-egos-controls">

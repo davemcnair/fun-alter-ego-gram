@@ -16,6 +16,10 @@ _Avoid_: histogram, key, fingerprint
 The leftover letter-multiset of a Target Signature after subtracting the Signatures of a chosen set of Token words.
 _Avoid_: leftover letters (alone), unused letters, remainder.txt (leftover word-list files during catalog build)
 
+**Pin**:
+A Token word chosen on Target show whose Signature is subtracted from the Target Signature to produce Remainder.
+_Avoid_: selected word, filter pill
+
 **Token**:
 A slot type in a name (title, forename, initials, prefix, surname, suffix, honorific).
 _Avoid_: part, field, component

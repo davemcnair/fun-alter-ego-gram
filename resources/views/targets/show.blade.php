@@ -489,6 +489,225 @@
             color: #991b1b;
             border-left: 4px solid #ef4444;
         }
+
+        [x-cloak] { display: none !important; }
+
+        .container.target-show {
+            max-width: 1100px;
+        }
+
+        .target-show-layout {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: 1fr;
+        }
+        .target-show-layout.is-filter {
+            grid-template-areas:
+                "egos"
+                "inventor"
+                "matches"
+                "deferred";
+        }
+        .target-show-layout.is-explorer {
+            grid-template-areas:
+                "inventor"
+                "matches"
+                "egos"
+                "deferred";
+        }
+        .show-inventor { grid-area: inventor; min-width: 0; }
+        .show-matches { grid-area: matches; min-width: 0; }
+        .show-egos { grid-area: egos; min-width: 0; }
+        .show-deferred { grid-area: deferred; min-width: 0; }
+
+        @media (min-width: 900px) {
+            .target-show-layout.is-filter {
+                grid-template-columns: minmax(200px, 0.7fr) minmax(0, 2fr);
+                grid-template-areas:
+                    "egos inventor"
+                    "egos matches"
+                    "egos deferred";
+            }
+            .target-show-layout.is-explorer {
+                grid-template-columns: minmax(0, 2fr) minmax(200px, 0.7fr);
+                grid-template-areas:
+                    "inventor inventor"
+                    "matches egos"
+                    "deferred deferred";
+            }
+        }
+
+        .explorer-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+        }
+        .remainder-bag-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .remainder-bag-letters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            min-height: 28px;
+            align-items: center;
+        }
+        .remainder-bag-hint {
+            font-weight: 400;
+            letter-spacing: 0;
+            text-transform: none;
+            margin-left: 8px;
+            color: #9ca3af;
+        }
+        .remainder-bag-tile {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 36px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-weight: 700;
+            font-size: 18px;
+            text-transform: uppercase;
+            background: #111827;
+            color: #fff;
+            border-radius: 4px;
+            cursor: grab;
+            user-select: none;
+        }
+        .remainder-bag-tile:active { cursor: grabbing; }
+        .remainder-bag-tile.is-dragging { opacity: 0.35; }
+        .remainder-bag-tile.is-drag-over { outline: 2px solid #fbbf24; outline-offset: 1px; }
+        .remainder-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .remainder-pin-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fffbeb;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+            border-radius: 9999px;
+            padding: 2px 8px;
+            font-size: 12px;
+        }
+        .remainder-pin-pill button {
+            background: none;
+            color: #92400e;
+            border: 0;
+            cursor: pointer;
+            padding: 0;
+            font-size: 14px;
+        }
+        .word-pinned {
+            background: #fef3c7;
+            color: #92400e;
+            outline: 2px solid #f59e0b;
+        }
+        .word-dimmed {
+            opacity: 0.35;
+            cursor: not-allowed;
+            text-decoration: none;
+        }
+        .word-dimmed:hover { background: transparent; }
+        .input-overflow {
+            border-color: #dc2626 !important;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+        }
+        .explorer-inventor {
+            border: 2px solid #111827;
+        }
+        .explorer-inventor-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .explorer-add-stack {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        @media (min-width: 700px) {
+            .explorer-add-stack {
+                grid-template-columns: 1fr 160px 120px auto;
+                align-items: end;
+            }
+        }
+
+        .target-show .alter-egos-controls {
+            margin-left: 0;
+            flex-wrap: wrap;
+            gap: 4px 10px;
+            font-size: 12px;
+        }
+        .target-show .control-label {
+            font-size: 12px;
+            gap: 4px;
+        }
+        .target-show .alter-ego-list {
+            max-height: 200px;
+            font-size: 13px;
+        }
+        .target-show .word-samples {
+            max-height: none;
+            overflow: visible;
+            line-height: 1.2;
+        }
+        .target-show .words-table {
+            table-layout: fixed;
+        }
+        .target-show .words-table th.match-meta,
+        .target-show .words-table td.match-meta {
+            width: 132px;
+            white-space: nowrap;
+        }
+        .target-show .words-table td {
+            vertical-align: top;
+            padding: 4px 6px;
+        }
+        .match-label {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px;
+            font-size: 12px;
+            line-height: 1.2;
+        }
+        .match-token {
+            font-weight: 600;
+            color: #111827;
+        }
+        .match-count {
+            color: #6b7280;
+            font-variant-numeric: tabular-nums;
+        }
+        .target-show .word-item {
+            display: inline;
+            margin: 0;
+            gap: 0;
+        }
+        .target-show .word-clickable {
+            font-size: 12px;
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+        .target-show .promote-btn,
+        .target-show .demote-btn {
+            padding: 0 3px;
+            font-size: 9px;
+            margin: 0;
+            vertical-align: middle;
+        }
     </style>
 </head>
 <body x-data="targetApp()" x-init="init()">
@@ -498,7 +717,7 @@
     <a href="{{ route('words.index') }}">Words</a>
 </nav>
 
-<div class="container">
+<div class="container target-show">
     <h1>Alter Egos for: {{ $dto->name }}</h1>
 
     <div class="card">
@@ -512,118 +731,17 @@
         </div>
     </div>
 
-    <div class="columns">
-        @include('targets.show._alter_egos')
-
-        <div>
+    <div class="target-show-layout" :class="explorerOn ? 'is-explorer' : 'is-filter'">
+        <div class="show-inventor">
             @include('targets.show._add_word_form')
-
-            <div class="card">
-                <h3 class="word-matches-header">
-                    Word Matches - showing <span x-text="filteredWordsCount"></span>of {{ $dto->matchedWordsCount }}
-                </h3>
-
-                {{-- Filter Controls --}}
-                <div class="word-filter-controls">
-                    <div class="filter-group">
-                        <label class="filter-label">Show</label>
-                        <label style="display: flex; align-items: center; gap: 6px;">
-                            <input type="checkbox" x-model="showOnlyUsed">
-                            Only used (<span x-text="usedWordsCount"></span>)
-                        </label>
-                        <label style="display: flex; align-items: center; gap: 6px;">
-                            <input type="checkbox" x-model="showOnlyNonDeferred">
-                            Only non-deferred (<span x-text="nonDeferredWordsCount"></span>)
-                        </label>
-                    </div>
-
-                    <div class="filter-group" style="justify-content: flex-end;">
-                        <button @click="clearFilters()" class="clear-filters-btn">
-                            Clear Filters
-                        </button>
-                    </div>
-                </div>
-
-                {{-- Filter Status --}}
-                <div x-show="selectedWords.length > 0" class="filter-status">
-                    <strong>Filtering phrases by:</strong>
-                    <template x-for="wordId in selectedWords" :key="wordId">
-                        <span class="filter-pill">
-                            <span x-text="getWordText(wordId)"></span>
-                            <button @click="deselectWord(wordId)">×</button>
-                        </span>
-                    </template>
-                    <span x-text="'(' + filteredPhrasesCount + ' phrases)'"></span>
-                </div>
-
-                {{-- Words Table --}}
-                <div id="tokenMatchesContainer">
-                    <table class="words-table">
-                        <thead>
-                        <tr>
-                            <th>Token</th>
-                            <th>List</th>
-                            <th>Count</th>
-                            <th>Sample</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <template x-for="(byList, token) in (matchedWords || {})" :key="token">
-                            <template x-for="(words, listType) in (byList || {})" :key="token + '-' + listType">
-                                <tr x-show="shouldShowRow(token, listType, words)">
-                                    <td x-text="token"></td>
-                                    <td>
-                                        <span class="tag"
-                                              :class="{
-                                                  'tag-fun': listType === 'fun',
-                                                  'tag-boring': listType === 'boring',
-                                                  'tag-ok': listType === 'ok'
-                                              }"
-                                              x-text="listType"></span>
-                                    </td>
-                                    <td x-text="getVisibleWordsCount(words)"></td>
-                                    <td class="muted">
-                                        <div class="word-samples">
-                                            <template x-for="(word, idx) in (words || [])" :key="token + '-' + listType + '-idx-' + idx + '-id-' + ((word && word.id) ? word.id : 'nil')">
-                                                <div x-show="shouldShowWord(word)" class="word-item">
-                                                    <span
-                                                        class="word-clickable"
-                                                        :class="{
-                                                            'word-used': word.used,
-                                                            'word-deferred': word.deferred,
-                                                            'word-fun': word.listType === 'fun',
-                                                            'word-selected': (word && word.id) ? isWordSelected(word.id) : false,
-                                                            'word-disabled': !(word && word.id)
-                                                        }"
-                                                        @click="(word && word.id) && toggleWordSelection(word.id)"
-                                                        x-text="word.word + (word.usageCount > 0 ? ' (' + word.usageCount + ')' : '')">
-                                                    </span>
-                                                    <button
-                                                        x-show="word.isPromotable && word.listType === 'ok'"
-                                                        @click="promoteWord(word.id)"
-                                                        class="promote-btn"
-                                                        :disabled="promotingWords.has(word.id)"
-                                                        x-text="promotingWords.has(word.id) ? 'Promoting...' : '^'">
-                                                    </button>
-                                                    <button
-                                                        x-show="word.isPromotable && word.listType === 'ok'"
-                                                        @click="demoteWord(word.id)"
-                                                        class="demote-btn"
-                                                        :disabled="demotingWords.has(word.id)"
-                                                        x-text="demotingWords.has(word.id) ? 'Demoting...' : 'v'">
-                                                    </button>
-                                                </div>
-                                            </template>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </template>
-                        </template>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
+        </div>
+        <div class="show-matches">
+            @include('targets.show._word_matches')
+        </div>
+        <div class="show-egos">
+            @include('targets.show._alter_egos')
+        </div>
+        <div class="show-deferred">
             @include('targets.show._deferred_patterns')
         </div>
     </div>
@@ -634,12 +752,27 @@
         return {
             // Data
             targetId: {{ $dto->targetId }},
+            targetName: @js($dto->name),
             matchedWords: @js($dto->matchedWords),
             wordToPhraseMap: @js($dto->wordToPhraseMap),
             wordUsageCounts: @js($dto->wordUsageCounts),
             patternsFilled: @js($dto->patternsFilled->toArray()),
             starred: @js($dto->starred),
             starredSet: new Set(),
+            alterEgosCount: {{ $dto->alterEgosCount }},
+
+            explorerOn: false,
+            pinnedWordIds: [],
+            typedWord: '',
+            addTokenType: 'surname',
+            addListType: 'ok',
+            addWordError: '',
+            addingWord: false,
+            targetLetterCounts: {},
+            bagOrder: [],
+            bagTileSeq: 1,
+            bagDragFrom: null,
+            bagDragOver: null,
 
             // Filters
             showOnlyUsed: false,
@@ -657,6 +790,7 @@
             totalWordsCount: {{ $dto->matchedWordsCount }},
 
             init() {
+                this.initRemainderExplorer();
                 // Initialize starred set
                 if (Array.isArray(this.starred)) {
                     this.starredSet = new Set(this.starred);
@@ -685,6 +819,226 @@
                 this.$watch('showOnlyFun', () => this.savePreferences());
                 this.$watch('excludeBoring', () => this.savePreferences());
                 this.$watch('excludeDeferred', () => this.savePreferences());
+            },
+
+            initRemainderExplorer() {
+                this.targetLetterCounts = this.letterCounts(this.targetName);
+                this.syncBagOrder();
+                this.$watch('typedWord', () => this.syncBagOrder());
+                this.$watch('explorerOn', () => this.syncBagOrder());
+                this.$watch(() => this.pinnedWordIds.join(','), () => this.syncBagOrder());
+            },
+
+            letterString(str) {
+                return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+            },
+
+            letterCounts(str) {
+                const counts = {};
+                for (const ch of this.letterString(str)) {
+                    counts[ch] = (counts[ch] || 0) + 1;
+                }
+                return counts;
+            },
+
+            subtractCounts(have, take) {
+                const leftover = { ...have };
+                const overflow = {};
+                for (const ch of Object.keys(take)) {
+                    const need = take[ch] || 0;
+                    const got = leftover[ch] || 0;
+                    if (need > got) {
+                        overflow[ch] = need - got;
+                        delete leftover[ch];
+                    } else if (need === got) {
+                        delete leftover[ch];
+                    } else {
+                        leftover[ch] = got - need;
+                    }
+                }
+                return { leftover, overflow };
+            },
+
+            pinCounts() {
+                const sum = {};
+                for (const id of this.pinnedWordIds) {
+                    const add = this.letterCounts(this.getWordText(id));
+                    for (const ch of Object.keys(add)) {
+                        sum[ch] = (sum[ch] || 0) + add[ch];
+                    }
+                }
+                return sum;
+            },
+
+            remainderCounts() {
+                return this.subtractCounts(this.targetLetterCounts, this.pinCounts()).leftover;
+            },
+
+            liveBagCounts() {
+                if (!this.explorerOn) {
+                    return this.remainderCounts();
+                }
+                return this.subtractCounts(this.remainderCounts(), this.letterCounts(this.typedWord)).leftover;
+            },
+
+            syncBagOrder() {
+                const counts = { ...this.liveBagCounts() };
+                const next = [];
+                for (const tile of this.bagOrder) {
+                    const ch = tile.ch;
+                    if ((counts[ch] || 0) > 0) {
+                        next.push(tile);
+                        counts[ch] -= 1;
+                        if (counts[ch] === 0) delete counts[ch];
+                    }
+                }
+                for (const ch of 'abcdefghijklmnopqrstuvwxyz') {
+                    const n = counts[ch] || 0;
+                    for (let i = 0; i < n; i++) {
+                        next.push({ id: 'bt-' + (this.bagTileSeq++), ch });
+                    }
+                }
+                this.bagOrder = next;
+            },
+
+            bagDragStart(event, index) {
+                this.bagDragFrom = index;
+                if (event.dataTransfer) {
+                    event.dataTransfer.effectAllowed = 'move';
+                    event.dataTransfer.setData('text/plain', String(index));
+                }
+            },
+
+            bagDragOverAt(index) {
+                this.bagDragOver = index;
+            },
+
+            bagDrop(index) {
+                const from = this.bagDragFrom;
+                if (from === null || from === index) {
+                    this.bagDragEnd();
+                    return;
+                }
+                const next = [...this.bagOrder];
+                const [tile] = next.splice(from, 1);
+                const insertAt = from < index ? index - 1 : index;
+                next.splice(insertAt, 0, tile);
+                this.bagOrder = next;
+                this.bagDragEnd();
+            },
+
+            bagDragEnd() {
+                this.bagDragFrom = null;
+                this.bagDragOver = null;
+            },
+
+            wordFitsRemainder(word) {
+                const overflow = this.subtractCounts(this.remainderCounts(), this.letterCounts(word)).overflow;
+                return Object.keys(overflow).length === 0;
+            },
+
+            isWordPinned(wordId) {
+                return this.pinnedWordIds.includes(wordId);
+            },
+
+            isWordDimmed(word) {
+                if (!this.explorerOn || !word || !word.id) return false;
+                if (this.isWordPinned(word.id)) return false;
+                return !this.wordFitsRemainder(word.word);
+            },
+
+            unpinWord(wordId) {
+                const idx = this.pinnedWordIds.indexOf(wordId);
+                if (idx > -1) this.pinnedWordIds.splice(idx, 1);
+            },
+
+            clickWord(word) {
+                if (!word || !word.id) return;
+                if (!this.explorerOn) {
+                    this.toggleWordSelection(word.id);
+                    return;
+                }
+                if (this.isWordPinned(word.id)) {
+                    this.unpinWord(word.id);
+                    return;
+                }
+                if (!this.wordFitsRemainder(word.word)) return;
+                this.pinnedWordIds.push(word.id);
+            },
+
+            findWordId(tokenType, listType, wordText) {
+                const want = this.letterString(wordText);
+                const byList = (this.matchedWords || {})[tokenType] || {};
+                const list = byList[listType] || [];
+                const found = list.find((w) => this.letterString(w.word) === want);
+                return found && found.id ? found.id : null;
+            },
+
+            applyProgress(progress) {
+                if (!progress || typeof progress !== 'object') return;
+                if (progress.matchedWords) this.matchedWords = progress.matchedWords;
+                if (progress.wordToPhraseMap) this.wordToPhraseMap = progress.wordToPhraseMap;
+                if (progress.wordUsageCounts) this.wordUsageCounts = progress.wordUsageCounts;
+                if (progress.patternsFilled) this.patternsFilled = progress.patternsFilled;
+                if (Array.isArray(progress.starred)) {
+                    this.starred = progress.starred;
+                    this.starredSet = new Set(this.starred);
+                    this.syncPhraseStarredFlags();
+                }
+                if (typeof progress.usedWordsCount === 'number') this.usedWordsCount = progress.usedWordsCount;
+                if (typeof progress.matchedWordsCount === 'number') this.totalWordsCount = progress.matchedWordsCount;
+                if (typeof progress.alterEgosCount === 'number') this.alterEgosCount = progress.alterEgosCount;
+            },
+
+            async submitAddWord() {
+                const word = (this.typedWord || '').trim();
+                if (!word || this.addWordDisabled || this.addingWord) return;
+                this.addWordError = '';
+                this.addingWord = true;
+                const tokenType = this.addTokenType;
+                const listType = this.addListType;
+                const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                try {
+                    const response = await fetch(`/api/targets/${this.targetId}/add-word`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                        body: JSON.stringify({ token_type: tokenType, word, list_type: listType })
+                    });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok || !result.ok) {
+                        this.addWordError = result.error || 'Failed to add word';
+                        return;
+                    }
+                    this.applyProgress(result.progress);
+                    if (this.explorerOn && this.wordFitsRemainder(word)) {
+                        const id = this.findWordId(tokenType, listType, word);
+                        if (id && !this.pinnedWordIds.includes(id)) {
+                            this.pinnedWordIds.push(id);
+                        }
+                    }
+                    this.typedWord = '';
+                } catch (e) {
+                    this.addWordError = 'Network error adding word';
+                } finally {
+                    this.addingWord = false;
+                }
+            },
+
+            get remainderOverflow() {
+                if (!this.explorerOn) return false;
+                return Object.keys(this.subtractCounts(this.remainderCounts(), this.letterCounts(this.typedWord)).overflow).length > 0;
+            },
+
+            get remainderEmpty() {
+                return Object.keys(this.remainderCounts()).length === 0;
+            },
+
+            get addWordDisabled() {
+                const word = (this.typedWord || '').trim();
+                if (!word || this.addingWord) return true;
+                if (!this.explorerOn) return false;
+                if (this.remainderEmpty) return true;
+                return this.remainderOverflow;
             },
 
             // Word filtering
@@ -794,6 +1148,9 @@
 
             // Phrase filtering
             isPhraseVisible(phraseId) {
+                if (this.explorerOn) {
+                    return true;
+                }
                 if (this.selectedWords.length === 0) {
                     // No word filters active, phrase is visible for word filtering purposes
                     return true;
@@ -846,7 +1203,9 @@
             clearFilters() {
                 this.showOnlyUsed = false;
                 this.showOnlyNonDeferred = false;
-                this.selectedWords = [];
+                if (!this.explorerOn) {
+                    this.selectedWords = [];
+                }
                 this.savePreferences();
             },
 

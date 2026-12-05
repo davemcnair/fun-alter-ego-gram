@@ -23,11 +23,7 @@
     @vite(['resources/css/target-show.css', 'resources/js/target-show.js'])
 </head>
 <body x-data="targetApp({{ Js::from($initial) }})">
-<nav>
-    <a href="{{ route('targets.index') }}"><strong>Targets</strong></a>
-    <a href="{{ route('patterns.index') }}">Patterns</a>
-    <a href="{{ route('words.index') }}">Words</a>
-</nav>
+@include('layouts._nav')
 
 <div class="container target-show">
     <h1>Alter Egos for: {{ $dto->name }}</h1>

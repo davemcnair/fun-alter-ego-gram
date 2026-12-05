@@ -1,15 +1,11 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Words</title>
+@extends('layouts.app')
+
+@section('title', 'Words')
+
+@push('styles')
     <style>
-        body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; padding: 0; background: #f7fafc; color: #111827; }
         .container { max-width: 1100px; margin: 0 auto; padding: 24px; }
         .card { background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.06); margin-bottom: 16px; }
-        nav { background:#111827; color:#fff; padding:8px 12px; }
-        nav a { color:#fff; margin-right:10px; text-decoration:none; }
         .muted { color: #6b7280; }
         .tag { background: #eef2ff; color: #3730a3; padding: 2px 8px; border-radius: 9999px; font-size: 12px; }
         table { width:100%; border-collapse: collapse; }
@@ -26,13 +22,9 @@
         .filters-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
         @media (max-width: 900px) { .filters-grid { grid-template-columns: 1fr 1fr; } }
     </style>
-</head>
-<body>
-<nav>
-    <a href="{{ route('targets.index') }}"><strong>Source Names</strong></a>
-    <a href="{{ route('patterns.index') }}">Patterns</a>
-    <a href="{{ route('words.index') }}">Words</a>
-</nav>
+@endpush
+
+@section('content')
 <div class="container">
     <div class="card">
         <div class="flex" style="justify-content: space-between; align-items:center;">
@@ -162,6 +154,9 @@
         </div>
     </div>
 </div>
+@endsection
+
+@push('scripts')
 <script>
 (function(){
     function postJson(url, body) {
@@ -225,5 +220,4 @@
     });
 })();
 </script>
-</body>
-</html>
+@endpush

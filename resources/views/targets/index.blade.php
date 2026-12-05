@@ -1,18 +1,9 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Targets</title>
-    <style>
-        body {
-            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background: #f7fafc;
-            color: #111827;
-        }
+@extends('layouts.app')
 
+@section('title', 'Targets')
+
+@push('styles')
+    <style>
         .container {
             max-width: 960px;
             margin: 0 auto;
@@ -109,15 +100,9 @@
             text-decoration: none;
         }
     </style>
-</head>
-<body>
-<nav style="background:#111827; color:#fff; padding:8px 12px;">
-    <a href="{{ route('targets.index') }}"
-       style="color:#fff; margin-right:10px; text-decoration:none;"><strong>Targets</strong></a>
-    <a href="{{ route('patterns.index') }}"
-       style="color:#fff; margin-right:10px; text-decoration:none;">Patterns</a>
-    <a href="{{ route('words.index') }}" style="color:#fff; margin-right:10px; text-decoration:none;">Words</a>
-</nav>
+@endpush
+
+@section('content')
 <div class="container">
     <h1>New Search</h1>
     <form id="createForm" method="post" action="{{ route('targets.store') }}">
@@ -193,6 +178,9 @@
     </form>
     <div style="margin-top: 12px;">{{ $snapshot->items->links() }}</div>
 </div>
+@endsection
+
+@push('scripts')
 <script>
     // Suppress a known noisy Chrome extension console error about duplicate context menu ids
     (function () {
@@ -275,5 +263,4 @@
         }
     })();
 </script>
-</body>
-</html>
+@endpush

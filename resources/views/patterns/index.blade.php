@@ -1,11 +1,9 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Patterns</title>
+@extends('layouts.app')
+
+@section('title', 'Patterns')
+
+@push('styles')
     <style>
-        body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; padding: 0; background: #f7fafc; color: #111827; }
         .container { max-width: 1000px; margin: 0 auto; padding: 24px; }
         h1 { font-weight: 600; font-size: 24px; margin: 8px 0 16px; }
         form.tools { background: #fff; border-radius: 8px; padding: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.06); display:flex; gap:10px; align-items:center; }
@@ -20,13 +18,9 @@
             .drag-over { outline: 2px dashed #93c5fd; }
         .dragging { opacity: 0.6; }
     </style>
-</head>
-<body>
-<nav class="top" style="background:#111827; color:#fff; padding:8px 12px;">
-    <a href="{{ route('targets.index') }}" style="color:#fff; margin-right:10px; text-decoration:none;">Source Names</a>
-    <a href="{{ route('patterns.index') }}" style="color:#fff; margin-right:10px; text-decoration:none;"><strong>Patterns</strong></a>
-    <a href="{{ route('words.index') }}" style="color:#fff; margin-right:10px; text-decoration:none;">Words</a>
-</nav>
+@endpush
+
+@section('content')
 <div class="container">
     <div style="display:flex; justify-content:space-between; align-items:center; gap: 10px; flex-wrap:wrap;">
         <h1>Patterns</h1>
@@ -85,6 +79,9 @@
         </tbody>
     </table>
 </div>
+@endsection
+
+@push('scripts')
 <script>
 (function(){
     async function post(url, body) {
@@ -201,5 +198,4 @@
     }
 })();
 </script>
-</body>
-</html>
+@endpush

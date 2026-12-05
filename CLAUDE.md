@@ -54,8 +54,20 @@ section partials in `resources/views/targets/show/`. Its Alpine component is
 `resources/js/target-show.js` and its styles are `resources/css/target-show.css`, both
 bundled by Vite (Alpine comes from npm, not a CDN). The server passes initial data as
 one `Js::from($initial)` argument to `x-data="targetApp(...)"`. After editing JS or CSS,
-run `npm run build`. Tests call `withoutVite()`, so they don't need a build. Other
-pages still have inline `<style>`/`<script>` blocks.
+run `npm run build`. Tests call `withoutVite()`, so they don't need a build.
+
+Other pages (Targets list, Patterns, Words) extend `resources/views/layouts/app.blade.php`.
+It provides the head, CSRF meta, base CSS (`resources/css/app.css`) and the site nav
+partial `layouts/_nav.blade.php`, which Target show includes too. Pages set
+`@section('title')` / `@section('content')`, and put page-specific CSS and JS in
+`@push('styles')` / `@push('scripts')`. Site-nav styles target `.site-nav`, not bare `nav`,
+because Laravel's pagination is also a `<nav>`. Pagination uses Laravel's plain
+`pagination::default` view (set in `AppServiceProvider`), styled by `.pagination`.
+
+Herd gotcha: Herd starts `npm run dev` on its own and writes `public/hot`, so pages load
+assets from the Vite dev server at `[::1]:5173`. Claude's in-app browser can't reach
+that address, so pages look unstyled there while it runs. Don't delete `public/hot`
+(Vite removes it on exit). Check pages again once Herd's dev server has stopped.
 
 ## Data
 

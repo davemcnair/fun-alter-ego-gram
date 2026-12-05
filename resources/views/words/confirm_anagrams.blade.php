@@ -1,28 +1,20 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Confirm anagrams</title>
+@extends('layouts.app')
+
+@section('title', 'Confirm anagrams')
+
+@push('styles')
     <style>
-        body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; padding: 0; background: #f7fafc; color: #111827; }
         .container { max-width: 760px; margin: 0 auto; padding: 24px; }
         .card { background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.06); margin-bottom: 16px; }
-        nav { background:#111827; color:#fff; padding:8px 12px; }
-        nav a { color:#fff; margin-right:10px; text-decoration:none; }
         .btn { background: #2563eb; color: white; border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer; text-decoration:none; display:inline-block; }
         .btn:hover { background: #1d4ed8; }
         .muted { color: #6b7280; }
         .list { background:#f9fafb; border:1px solid #e5e7eb; padding:10px; border-radius:8px; }
         .radio { margin:6px 0; }
     </style>
-</head>
-<body>
-<nav>
-    <a href="{{ route('targets.index') }}"><strong>Source Names</strong></a>
-    <a href="{{ route('patterns.index') }}">Patterns</a>
-    <a href="{{ route('words.index') }}">Words</a>
-</nav>
+@endpush
+
+@section('content')
 <div class="container">
     <div class="card">
         <h2 style="margin-top:0;">Confirm anagram set</h2>
@@ -50,5 +42,4 @@
         </div>
     </div>
 </div>
-</body>
-</html>
+@endsection

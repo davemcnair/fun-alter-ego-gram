@@ -75,7 +75,7 @@ class TargetAddWordTest extends TestCase
         $target = $this->makeTarget('Jane', 'aejn'); // signature for 'jane'
         $this->attachSimplePattern($target);
 
-        $res = $this->postJson(route('targets.add-word', $target), [
+        $res = $this->postJson(route('api.targets.add-word', $target), [
             'token_type' => 'forename',
             'word' => 'jane',
             'list_type' => 'ok',
@@ -99,7 +99,7 @@ class TargetAddWordTest extends TestCase
     public function test_add_word_invalid_list_type_returns_422(): void
     {
         $target = $this->makeTarget('Jane', 'aejn');
-        $res = $this->postJson(route('targets.add-word', $target), [
+        $res = $this->postJson(route('api.targets.add-word', $target), [
             'token_type' => 'forename',
             'word' => 'jane',
             'list_type' => 'nope',
@@ -117,11 +117,11 @@ class TargetAddWordTest extends TestCase
         $target = $this->makeTarget('Jane', 'aejn');
 
         $payload = ['token_type' => 'forename', 'word' => 'jane', 'list_type' => 'ok'];
-        $res1 = $this->postJson(route('targets.add-word', $target), $payload);
+        $res1 = $this->postJson(route('api.targets.add-word', $target), $payload);
         $res1->assertStatus(200);
         $this->assertTrue(($res1->json('ok') ?? false), 'first call should return ok=true');
 
-        $res2 = $this->postJson(route('targets.add-word', $target), $payload);
+        $res2 = $this->postJson(route('api.targets.add-word', $target), $payload);
         $res2->assertStatus(200);
         $this->assertTrue(($res2->json('ok') ?? false), 'second call should return ok=true');
 
@@ -138,14 +138,14 @@ class TargetAddWordTest extends TestCase
         $this->attachSimplePattern($target);
 
         // First call should insert the link and enqueue
-        $this->postJson(route('targets.add-word', $target), [
+        $this->postJson(route('api.targets.add-word', $target), [
             'token_type' => 'forename',
             'word' => 'jane',
             'list_type' => 'ok',
         ])->assertStatus(200);
 
         // Second call should not create duplicates and still enqueue safely
-        $this->postJson(route('targets.add-word', $target), [
+        $this->postJson(route('api.targets.add-word', $target), [
             'token_type' => 'forename',
             'word' => 'jane',
             'list_type' => 'ok',

@@ -41,7 +41,7 @@ class WordIndexPageTest extends TestCase
             ->assertSee('adam')
             ->assertDontSee('>dama</td>', false);
 
-        $this->delete(route('api.words.destroy', $fun))
+        $this->delete(route('words.destroy', $fun))
             ->assertRedirect(route('words.index'));
 
         $this->assertNull(TokenSignatureWord::find($fun->id));

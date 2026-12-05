@@ -39,8 +39,15 @@ Search pipeline: `TargetSearch` → `FillPatternSignaturesJob` /
 via `PhraseDto`). Jobs go through `App\Traits\ScalesJobs::scaledDispatch`, which runs
 them inline unless `config('search.queue')` is set.
 
-Routes: `routes/web.php` serves the Blade pages. `routes/api.php` holds the JSON actions
-the pages call (under `/api`).
+HTTP layer:
+- `routes/web.php`: Blade pages and the HTML forms they submit. These have session
+  and CSRF, and redirect with `->with('status', ...)` or validation errors.
+- `routes/api.php`: JSON only, under `/api`, named `api.*`, called from page scripts.
+  Success responses include `"ok": true`. Every failure (validation, 404, exceptions)
+  is rendered once in `bootstrap/app.php` as `{"ok": false, "error": "...", "errors"?: {...}}`,
+  so controllers never build error JSON or catch exceptions themselves.
+- Validation lives in Form Requests (`app/Http/Requests`), not in controllers.
+  Controllers read `$request->validated()` and delegate to a service seam.
 
 Target show page: the markup is in `resources/views/targets/show.blade.php`, with
 section partials in `resources/views/targets/show/`. Its Alpine component is

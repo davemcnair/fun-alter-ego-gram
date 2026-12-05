@@ -114,9 +114,9 @@
 <nav style="background:#111827; color:#fff; padding:8px 12px;">
     <a href="{{ route('targets.index') }}"
        style="color:#fff; margin-right:10px; text-decoration:none;"><strong>Targets</strong></a>
-    <a href="{{ route('api.patterns.index') }}"
+    <a href="{{ route('patterns.index') }}"
        style="color:#fff; margin-right:10px; text-decoration:none;">Patterns</a>
-    <a href="{{ route('api.words.index') }}" style="color:#fff; margin-right:10px; text-decoration:none;">Words</a>
+    <a href="{{ route('words.index') }}" style="color:#fff; margin-right:10px; text-decoration:none;">Words</a>
 </nav>
 <div class="container">
     <h1>New Search</h1>

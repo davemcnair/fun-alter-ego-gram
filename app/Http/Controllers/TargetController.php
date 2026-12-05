@@ -5,6 +5,10 @@ namespace App\Http\Controllers;
 use App\Dtos\TargetProgressQuery;
 use App\Dtos\TargetShowDto;
 use App\Enums\TargetPatternStatus;
+use App\Http\Requests\AddWordRequest;
+use App\Http\Requests\BulkDestroyTargetsRequest;
+use App\Http\Requests\StarPhraseRequest;
+use App\Http\Requests\StoreTargetRequest;
 use App\Models\Target;
 use App\Models\TargetPattern;
 use App\Services\TargetProgress;
@@ -14,42 +18,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Validator;
-use Throwable;
 
 class TargetController extends Controller
 {
-    public function addWord(Target $target, Request $request, WordCatalog $wordCatalog, TargetSearch $targetSearch)
+    public function addWord(Target $target, AddWordRequest $request, WordCatalog $wordCatalog, TargetSearch $targetSearch): JsonResponse
     {
-        // Perform explicit validation so we can return a consistent JSON error shape on failure
-        $validator = Validator::make($request->all(), [
-            'token_type' => ['required', 'string'],
-            'word' => ['required', 'string', 'min:1'],
-            'list_type' => ['nullable', 'string'],
-        ]);
-        if ($validator->fails()) {
-            $errors = $validator->errors()->toArray();
-            Log::warning('TargetController.addWord: validation failed', [
-                'target_id' => $target->id,
-                'errors' => $errors,
-                'input' => $request->only(['token_type', 'word', 'list_type']),
-            ]);
+        $data = $request->validated();
 
-            return response()->json([
-                'ok' => false,
-                'error' => 'Validation failed.',
-                'errors' => $errors,
-            ], 422);
-        }
-        $data = $validator->validated();
-
-        // Normalize and validate list type (default to ok)
-        $listType = strtolower(trim((string) ($data['list_type'] ?? 'ok')));
-        if (! in_array($listType, ['ok', 'fun'], true)) {
-            return response()->json(['ok' => false, 'error' => 'Invalid list_type'], 422);
-        }
-
-        $wordCatalog->add($data['token_type'], $data['word'], $listType);
+        $wordCatalog->add($data['token_type'], $data['word'], $data['list_type']);
         $targetSearch->resume($target);
 
         return response()->json([
@@ -74,14 +50,9 @@ class TargetController extends Controller
         ]);
     }
 
-    public function store(Request $request, TargetSearch $targetSearch)
+    public function store(StoreTargetRequest $request, TargetSearch $targetSearch)
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'min:1', 'max:100'],
-            'allow_boring' => ['nullable', 'boolean'],
-        ]);
-
-        $target = $targetSearch->search($data['name']);
+        $target = $targetSearch->search($request->validated('name'));
 
         return redirect()->route('targets.show', $target);
     }
@@ -135,51 +106,46 @@ class TargetController extends Controller
     ): JsonResponse {
         $start = microtime(true);
         $prev = $pattern->status;
-        try {
-            \Log::info('ui.search.click', ['target_id' => $pattern->target_id, 'target_pattern_id' => $pattern->id, 'previous_status' => $prev]);
-        } catch (Throwable $e) { /* ignore */
-        }
+        Log::info('ui.search.click', ['target_id' => $pattern->target_id, 'target_pattern_id' => $pattern->id, 'previous_status' => $prev]);
 
-        // If done or processing, return current stats
+        // Already filled or in progress: just report current stats.
         if (in_array($pattern->status, [TargetPatternStatus::FILLED, TargetPatternStatus::PROCESSING], true)) {
-            $payload = [
-                'id' => $pattern->id,
-                'status' => $pattern->status,
-                'signaturedPatternsCount' => $pattern->signaturedPatterns()->count(),
-                'alterEgosCount' => $pattern->alterEgos()->count(),
-                'elapsed_ms' => $pattern->elapsed_ms,
-                'started_at' => optional($pattern->started_at)?->toIso8601String(),
-                'finished_at' => optional($pattern->finished_at)?->toIso8601String(),
-            ];
-
-            return response()->json(['ok' => true, 'pattern' => $payload]);
+            return response()->json(['ok' => true, 'pattern' => $this->targetPatternPayload($pattern)]);
         }
 
-        // Otherwise, kick off fill which will enqueue expand; mark started if not already
+        // Otherwise fill it (which enqueues expansion), marking it started if not already.
         if ($pattern->started_at === null) {
             $pattern->started_at = now();
             $pattern->save();
         }
         $targetSearch->fillPattern($pattern->id);
-
         $pattern->refresh();
-        $payload = [
+
+        Log::info('ui.search.complete', [
+            'target_id' => $pattern->target_id,
+            'target_pattern_id' => $pattern->id,
+            'previous_status' => $prev,
+            'new_status' => $pattern->status,
+            'elapsed_ms' => (int) round((microtime(true) - $start) * 1000),
+        ]);
+
+        return response()->json(['ok' => true, 'pattern' => $this->targetPatternPayload($pattern)]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function targetPatternPayload(TargetPattern $pattern): array
+    {
+        return [
             'id' => $pattern->id,
             'status' => $pattern->status,
             'signaturedPatternsCount' => $pattern->signaturedPatterns()->count(),
             'alterEgosCount' => $pattern->alterEgos()->count(),
             'elapsed_ms' => $pattern->elapsed_ms,
-            'started_at' => optional($pattern->started_at)?->toIso8601String(),
-            'finished_at' => optional($pattern->finished_at)?->toIso8601String(),
+            'started_at' => $pattern->started_at?->toIso8601String(),
+            'finished_at' => $pattern->finished_at?->toIso8601String(),
         ];
-
-        $elapsedMs = (int) round((microtime(true) - $start) * 1000);
-        try {
-            \Log::info('ui.search.complete', ['target_id' => $pattern->target_id, 'target_pattern_id' => $pattern->id, 'previous_status' => $prev, 'new_status' => $pattern->status, 'elapsed_ms' => $elapsedMs]);
-        } catch (Throwable $e) { /* ignore */
-        }
-
-        return response()->json(['ok' => true, 'pattern' => $payload]);
     }
 
     /**
@@ -198,38 +164,29 @@ class TargetController extends Controller
         ]);
     }
 
-    public function markMatchesSeen(Target $target)
+    public function markMatchesSeen(Target $target): JsonResponse
     {
-        try {
-            $target->matches_seen_at = now();
-            $target->save();
-        } catch (Throwable $e) {
-        }
+        $target->matches_seen_at = now();
+        $target->save();
 
         return response()->json(['ok' => true]);
     }
 
-    public function star(Target $target, Request $request, TargetProgress $progress)
+    public function star(Target $target, StarPhraseRequest $request, TargetProgress $progress): JsonResponse
     {
-        $data = $request->validate([
-            'phrase' => ['required', 'string'],
-        ]);
-        $starred = $progress->setStarred($target, $data['phrase'], true);
+        $starred = $progress->setStarred($target, $request->validated('phrase'), true);
 
         return response()->json(['ok' => true, 'starred' => $starred]);
     }
 
-    public function unstar(Target $target, Request $request, TargetProgress $progress)
+    public function unstar(Target $target, StarPhraseRequest $request, TargetProgress $progress): JsonResponse
     {
-        $data = $request->validate([
-            'phrase' => ['required', 'string'],
-        ]);
-        $starred = $progress->setStarred($target, $data['phrase'], false);
+        $starred = $progress->setStarred($target, $request->validated('phrase'), false);
 
         return response()->json(['ok' => true, 'starred' => $starred]);
     }
 
-    public function apiDestroy(Target $target)
+    public function apiDestroy(Target $target): JsonResponse
     {
         $id = $target->id;
         $target->delete();
@@ -237,43 +194,30 @@ class TargetController extends Controller
         return response()->json(['ok' => true, 'id' => $id]);
     }
 
-    public function bulkDestroy(Request $request)
+    public function bulkDestroy(BulkDestroyTargetsRequest $request)
     {
-        $data = $request->validate([
-            'ids' => ['required', 'array'],
-            'ids.*' => ['integer'],
-        ]);
-        $ids = array_values(array_unique(array_map('intval', $data['ids'])));
-        if (empty($ids)) {
-            return redirect()->route('targets.index')->with('status', 'No items selected.');
-        }
-        DB::transaction(function () use ($ids) {
-            // Eagerly load to allow any model events if needed
-            $toDelete = Target::whereIn('id', $ids)->get();
-            foreach ($toDelete as $s) {
-                $s->delete();
-            }
-        });
+        $deleted = $this->deleteTargets($request->targetIds());
 
-        return redirect()->route('targets.index')->with('status', 'Deleted '.count($ids).' target(s).');
+        return redirect()->route('targets.index')->with('status', "Deleted {$deleted} target(s).");
     }
 
-    public function apiBulkDestroy(Request $request)
+    public function apiBulkDestroy(BulkDestroyTargetsRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'ids' => ['required', 'array'],
-            'ids.*' => ['integer'],
-        ]);
-        $ids = array_values(array_unique(array_map('intval', $data['ids'])));
-        $deleted = 0;
-        DB::transaction(function () use ($ids, &$deleted) {
-            $toDelete = Target::whereIn('id', $ids)->get();
-            foreach ($toDelete as $s) {
-                $s->delete();
-                $deleted++;
-            }
-        });
+        return response()->json(['ok' => true, 'deleted' => $this->deleteTargets($request->targetIds())]);
+    }
 
-        return response()->json(['ok' => true, 'deleted' => $deleted]);
+    /**
+     * Delete Targets one by one (so model events fire); related rows cascade via FKs.
+     *
+     * @param  list<int>  $ids
+     */
+    private function deleteTargets(array $ids): int
+    {
+        return DB::transaction(function () use ($ids) {
+            $targets = Target::whereIn('id', $ids)->get();
+            $targets->each->delete();
+
+            return $targets->count();
+        });
     }
 }

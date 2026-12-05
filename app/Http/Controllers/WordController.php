@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Dtos\WordCatalogQuery;
+use App\Http\Requests\SaveWordRequest;
 use App\Models\TokenSignatureWord;
 use App\Services\WordCatalog;
 use App\Support\NameNormalizer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Throwable;
+use Illuminate\Support\Facades\Cache;
 
 class WordController extends Controller
 {
@@ -51,17 +53,15 @@ class WordController extends Controller
         return view('words.create', compact('word'));
     }
 
-    public function store(Request $request)
+    public function store(SaveWordRequest $request, WordCatalog $catalog)
     {
-        $data = $this->validateData($request);
+        $data = $request->validated();
         $signature = NameNormalizer::anagramSignature($data['word'] ?? '')->signature;
         if ($signature === '') {
             return back()->withErrors(['word' => 'Please include at least one letter.'])->withInput();
         }
         $token = strtolower((string) $data['token_type']);
         $list = (string) $data['list_type'];
-
-        $catalog = app(WordCatalog::class);
 
         if (! $request->boolean('confirm', false)) {
             [$existing, $selectedId] = $catalog->existingAnagrams($token, $signature);
@@ -104,14 +104,11 @@ class WordController extends Controller
         return view('words.edit', compact('word'));
     }
 
-    public function update(Request $request, TokenSignatureWord $word)
+    public function update(SaveWordRequest $request, TokenSignatureWord $word, WordCatalog $catalog)
     {
-        $data = $this->validateData($request, $word->id);
-        $newToken = strtolower((string) $data['token_type']);
-        $newWord = (string) $data['word'];
-        $newList = (string) $data['list_type'];
+        $data = $request->validated();
 
-        $created = app(WordCatalog::class)->replace($word, $newToken, $newWord, $newList);
+        $catalog->replace($word, strtolower($data['token_type']), $data['word'], $data['list_type']);
 
         return redirect()->route('words.index')->with('status', 'Word updated.');
     }
@@ -123,55 +120,34 @@ class WordController extends Controller
         return redirect()->route('words.index')->with('status', 'Word deleted.');
     }
 
-    // Promote a word from OK to FUN (AJAX)
-    public function promote(Request $request, TokenSignatureWord $word, WordCatalog $catalog)
+    /**
+     * Promote a Token word to the fun list.
+     */
+    public function promote(TokenSignatureWord $word, WordCatalog $catalog): JsonResponse
     {
-        $result = $catalog->promote($word);
-        if (! ($result['ok'] ?? false)) {
-            return response()->json($result, 400);
-        }
-
-        return response()->json($result);
+        return $this->catalogResult($catalog->promote($word));
     }
 
-    public function demote(Request $request, TokenSignatureWord $word, WordCatalog $catalog)
+    /**
+     * Demote a Token word to the boring list.
+     */
+    public function demote(TokenSignatureWord $word, WordCatalog $catalog): JsonResponse
     {
-        $result = $catalog->demote($word);
-        if (! ($result['ok'] ?? false)) {
-            return response()->json($result, 400);
-        }
-
-        return response()->json($result);
+        return $this->catalogResult($catalog->demote($word));
     }
 
-    private function validateData(Request $request, ?int $ignoreId = null): array
+    /**
+     * Write uncommitted catalog words back to resources/token_words (one commit at a time).
+     */
+    public function commitResources(WordCatalog $catalog): JsonResponse
     {
-        return $request->validate([
-            'word' => ['required', 'string', 'max:100'],
-            'token_type' => ['required', 'string', 'max:50'],
-            'list_type' => ['required', 'string', 'max:50'],
-        ], [], [
-            'word' => 'Word',
-            'token_type' => 'Token type',
-            'list_type' => 'List type',
-        ]);
-    }
-
-    // Commit resources by merging uncommitted DB words back to resources/token_words
-    public function commitResources(Request $request)
-    {
-        // Simple lock to avoid concurrent commits
-        $lockFile = storage_path('app/commit_words.lock');
-        $fh = @fopen($lockFile, 'c');
-        if ($fh === false) {
-            return response()->json(['ok' => false, 'error' => 'Unable to create lock'], 500);
-        }
-        if (! @flock($fh, LOCK_EX | LOCK_NB)) {
+        $lock = Cache::lock('words:commit-resources', 600);
+        if (! $lock->get()) {
             return response()->json(['ok' => false, 'error' => 'Commit already in progress'], 409);
         }
 
         try {
-            $result = app(WordCatalog::class)->commit();
+            $result = $catalog->commit();
 
             return response()->json([
                 'ok' => true,
@@ -179,12 +155,16 @@ class WordController extends Controller
                 'backup' => $result['backup'] ?? null,
                 'sample_changes' => array_slice($result['changes'] ?? [], 0, 5),
             ]);
-        } catch (Throwable $e) {
-            return response()->json(['ok' => false, 'error' => 'Commit failed', 'message' => $e->getMessage()], 500);
         } finally {
-            @flock($fh, LOCK_UN);
-            @fclose($fh);
-            @unlink($lockFile); // best-effort cleanup
+            $lock->release();
         }
+    }
+
+    /**
+     * @param  array{ok?: bool, error?: string}  $result  A Word catalog result ({ok, error} on failure)
+     */
+    private function catalogResult(array $result): JsonResponse
+    {
+        return response()->json($result, ($result['ok'] ?? false) ? 200 : 422);
     }
 }

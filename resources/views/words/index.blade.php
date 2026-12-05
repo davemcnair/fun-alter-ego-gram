@@ -138,8 +138,8 @@
                                 @endif
                             </td>
                             <td>
-                                <a class="btn" href="{{ route('api.words.edit', $w->id) }}">Edit</a>
-                                <form method="post" action="{{ route('api.words.destroy', $w->id) }}" style="display:inline;" onsubmit="return confirm('Delete this word?');">
+                                <a class="btn" href="{{ route('words.edit', $w->id) }}">Edit</a>
+                                <form method="post" action="{{ route('words.destroy', $w->id) }}" style="display:inline;" onsubmit="return confirm('Delete this word?');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn danger">Delete</button>

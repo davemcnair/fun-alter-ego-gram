@@ -3,8 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Dtos\PatternCatalogQuery;
+use App\Http\Requests\ReorderPatternsRequest;
+use App\Http\Requests\UpdatePatternRequest;
+use App\Http\Requests\UpdatePatternTypeRequest;
 use App\Models\Pattern;
 use App\Services\PatternCatalog;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class PatternController extends Controller
@@ -22,40 +26,21 @@ class PatternController extends Controller
         ]);
     }
 
-    public function store(Request $request, PatternCatalog $catalog)
-    {
-        $data = $this->validateData($request);
-        $catalog->create($data);
-
-        return redirect()->route('patterns.index')->with('status', 'Pattern created.');
-    }
-
     public function edit(Pattern $pattern)
     {
         return view('patterns.edit', compact('pattern'));
     }
 
-    public function update(Request $request, Pattern $pattern, PatternCatalog $catalog)
+    public function update(UpdatePatternRequest $request, Pattern $pattern, PatternCatalog $catalog)
     {
-        $data = $this->validateData($request, $pattern->id);
-        $catalog->update($pattern, $data);
+        $catalog->update($pattern, $request->validated());
 
         return redirect()->route('patterns.index')->with('status', 'Pattern updated.');
     }
 
-    public function destroy(Pattern $pattern, PatternCatalog $catalog)
+    public function updateType(UpdatePatternTypeRequest $request, Pattern $pattern, PatternCatalog $catalog): JsonResponse
     {
-        $catalog->delete($pattern);
-
-        return redirect()->route('patterns.index')->with('status', 'Pattern deleted.');
-    }
-
-    public function updateType(Request $request, Pattern $pattern, PatternCatalog $catalog)
-    {
-        $data = $request->validate([
-            'pattern_type' => ['required', 'in:standard,longer,exotic'],
-        ]);
-        $updated = $catalog->setType($pattern, (string) $data['pattern_type']);
+        $updated = $catalog->setType($pattern, $request->validated('pattern_type'));
 
         return response()->json([
             'ok' => true,
@@ -64,50 +49,17 @@ class PatternController extends Controller
         ]);
     }
 
-    public function reorder(Request $request, PatternCatalog $catalog)
+    public function reorder(ReorderPatternsRequest $request, PatternCatalog $catalog): JsonResponse
     {
-        $data = $request->validate([
-            'ids' => ['required', 'array', 'min:1'],
-            'ids.*' => ['integer', 'distinct', 'exists:patterns,id'],
-        ]);
-        $count = $catalog->reorder($data['ids']);
+        $count = $catalog->reorder($request->validated('ids'));
 
         return response()->json(['ok' => true, 'count' => $count]);
     }
 
-    public function export(Request $request, PatternCatalog $catalog)
+    public function export(PatternCatalog $catalog): JsonResponse
     {
         $result = $catalog->export();
-        if (! ($result['ok'] ?? false)) {
-            return response()->json($result, 500);
-        }
 
-        return response()->json($result);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function validateData(Request $request, ?int $ignoreId = null): array
-    {
-        $unique = 'unique:patterns,template';
-        if ($ignoreId) {
-            $unique .= ','.$ignoreId;
-        }
-
-        return $request->validate([
-            'template' => ['required', 'string', 'max:255', $unique],
-            'popularity_rank' => ['required', 'integer', 'min:1'],
-            'min_total_length' => ['required', 'integer', 'min:0'],
-            'forename_count' => ['required', 'integer', 'min:0'],
-            'surname_count' => ['required', 'integer', 'min:0'],
-            'has_title' => ['nullable', 'boolean'],
-            'has_initials' => ['nullable', 'boolean'],
-            'has_prefix' => ['nullable', 'boolean'],
-            'has_suffix' => ['nullable', 'boolean'],
-            'has_honorific' => ['nullable', 'boolean'],
-        ], [], [
-            'template' => 'Pattern',
-        ]);
+        return response()->json($result, ($result['ok'] ?? false) ? 200 : 500);
     }
 }

@@ -71,6 +71,9 @@ Solo project: no pull requests, no reviews.
 - One commit per coherent change. Message: one sentence in domain terms saying what
   changed and why.
 - Don't push unless asked.
+- `.githooks/pre-push` runs the tests, plus `pint --test` on the PHP files changed in the
+  pushed commits. Before committing PHP changes, run `php vendor/bin/pint <files>` on the
+  files you touched. Never use `--no-verify` unless the user asks.
 
 ## Backlog
 

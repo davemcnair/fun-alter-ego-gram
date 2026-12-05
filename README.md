@@ -26,6 +26,7 @@ npm install
 copy .env.example .env
 php artisan key:generate
 php artisan app:rebuild-env
+git config core.hooksPath .githooks
 ```
 
 `app:rebuild-env` clears caches, runs `migrate:fresh` and seeds tokens, words and
@@ -80,7 +81,13 @@ composer test
 vendor/bin/pint
 ```
 
-Tests use in-memory SQLite (see `phpunit.xml`) and need no `.env`.
+Tests use in-memory SQLite (see `phpunit.xml`), but `php artisan test` still expects a
+`.env` file to exist.
+
+The pre-push hook in `.githooks/pre-push` (enabled by the `core.hooksPath` setup step)
+blocks a push if the tests fail or if any PHP file changed in the pushed commits isn't
+Pint-formatted. Most older files predate Pint, so format whichever files you touch.
+`git push --no-verify` skips the hook.
 
 ## Project docs
 

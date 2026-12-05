@@ -12,11 +12,15 @@ use App\Models\TargetPattern;
 use App\Models\TargetSignaturedPattern;
 use App\Models\TargetTokenSignatureWord;
 use App\Support\Metrics;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
 final class ExpandSignaturedPatternService
 {
+    /** Rows per batched write; 8 columns x 500 stays well under SQLite's bound-parameter limit. */
+    private const INSERT_CHUNK = 500;
+
     public function expandSignaturedPatterns(int $targetPatternId): void
     {
         $targetPattern = TargetPattern::with([
@@ -44,63 +48,71 @@ final class ExpandSignaturedPatternService
         ]);
 
         $createdCount = 0;
+        $usedTokenSignatureWordIds = [];
+        $rows = [];
+        $now = now();
 
-        /** @var TargetSignaturedPattern $targetSignaturedPattern */
-        foreach ($targetPattern->signaturedPatterns as $targetSignaturedPattern) {
-            // Build array of word choices per position
-            $wordsByPosition = [];
+        // One transaction and batched writes: SQLite commits per statement otherwise, which
+        // made expanding a long name's thousands of AlterEgos take minutes.
+        DB::transaction(function () use ($targetPattern, $target, $now, &$createdCount, &$usedTokenSignatureWordIds, &$rows) {
+            /** @var TargetSignaturedPattern $targetSignaturedPattern */
+            foreach ($targetPattern->signaturedPatterns as $targetSignaturedPattern) {
+                // Build array of word choices per position
+                $wordsByPosition = [];
 
-            foreach ($targetSignaturedPattern->targetTokenSignatures as $targetTokenSignature) {
-                $position = $targetTokenSignature->pivot->position;
-                $tokenName = $targetTokenSignature->tokenSignature->token->name;
+                foreach ($targetSignaturedPattern->targetTokenSignatures as $targetTokenSignature) {
+                    $position = $targetTokenSignature->pivot->position;
+                    $tokenName = $targetTokenSignature->tokenSignature->token->name;
 
-                $wordsByPosition[$position] = [];
+                    $wordsByPosition[$position] = [];
 
-                foreach ($targetTokenSignature->tokenSignature->words as $tokenSignatureWord) {
-                    $wordsByPosition[$position][] = new WordDto(
-                        $tokenName,
-                        $tokenSignatureWord->word,
-                        $tokenSignatureWord->list_type,
-                        $tokenSignatureWord->is_promotable,
-                        $tokenSignatureWord->id,
-                        $tokenSignatureWord->is_deferred,
-                        true,
-                    );
-                    if ($unusedTargetTokenSignatureWord = TargetTokenSignatureWord::where('target_id', $target->id)
-                        ->where('token_signature_word_id', $tokenSignatureWord->id)
-                        ->where('usedInPhrase', false)->first()) {
-                        $unusedTargetTokenSignatureWord->usedInPhrase = true;
-                        $unusedTargetTokenSignatureWord->save();
+                    foreach ($targetTokenSignature->tokenSignature->words as $tokenSignatureWord) {
+                        $wordsByPosition[$position][] = new WordDto(
+                            $tokenName,
+                            $tokenSignatureWord->word,
+                            $tokenSignatureWord->list_type,
+                            $tokenSignatureWord->is_promotable,
+                            $tokenSignatureWord->id,
+                            $tokenSignatureWord->is_deferred,
+                            true,
+                        );
+                        $usedTokenSignatureWordIds[$tokenSignatureWord->id] = true;
                     }
                 }
-            }
 
-            // Sort by position to ensure correct order
-            ksort($wordsByPosition);
+                // Sort by position to ensure correct order
+                ksort($wordsByPosition);
 
-            // Generate all combinations of words (one from each position)
-            $combinations = $this->generateWordCombinations($wordsByPosition);
-
-            foreach ($combinations as $wordCombination) {
-                $phrase = PhraseDto::fromWords($wordCombination);
-
-                // Persist as AlterEgo (idempotent)
-                AlterEgo::firstOrCreate(
-                    [
+                foreach ($this->generateWordCombinations($wordsByPosition) as $wordCombination) {
+                    $phrase = PhraseDto::fromWords($wordCombination);
+                    $rows[] = [
                         'target_signatured_pattern_id' => $targetSignaturedPattern->id,
                         'phrase' => $phrase->phrase,
-                    ],
-                    [
                         'isFun' => $phrase->isFun,
                         'hasBoring' => $phrase->hasBoring,
                         'hasDeferred' => $phrase->hasDeferred,
                         'starred' => $phrase->starred,
-                    ]
-                );
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ];
+                    $createdCount++;
 
-                $createdCount++;
+                    if (count($rows) >= self::INSERT_CHUNK) {
+                        $this->insertAlterEgos($rows);
+                        $rows = [];
+                    }
+                }
             }
-        }
+            $this->insertAlterEgos($rows);
+
+            // Mark every word offered by this Pattern's fillings as used for the Target.
+            foreach (array_chunk(array_keys($usedTokenSignatureWordIds), self::INSERT_CHUNK) as $ids) {
+                TargetTokenSignatureWord::where('target_id', $target->id)
+                    ->whereIn('token_signature_word_id', $ids)
+                    ->where('usedInPhrase', false)
+                    ->update(['usedInPhrase' => true]);
+            }
+        });
 
         // Mark as done after expansion
         $targetPattern->status = TargetPatternStatus::FILLED;
@@ -156,6 +168,19 @@ final class ExpandSignaturedPatternService
             $target->save();
         } catch (Throwable $e) {
             Log::warning('Failed updating last_processed_matches_at for target '.$target->id.': '.$e->getMessage());
+        }
+    }
+
+    /**
+     * Insert AlterEgo rows, skipping any that already exist (unique on signatured pattern +
+     * phrase), so re-running an expansion is as idempotent as firstOrCreate was.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     */
+    private function insertAlterEgos(array $rows): void
+    {
+        if ($rows !== []) {
+            AlterEgo::insertOrIgnore($rows);
         }
     }
 

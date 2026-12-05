@@ -1,0 +1,90 @@
+# Fun Alter-Ego-Gram
+
+A constrained anagram generator. Give it a name and it rewrites every letter into
+amusing alter egos that still read like names:
+
+- David McNair → *Vicar Dan Dim*, *Dr Adam Vinci*, *Ivan Dim-Card*
+- Neil McGovern → *Vince Mongrel*
+- Catherine Garnier → *Harriet Car-Engine*
+
+It works by matching the name's letter **Signature** against curated word lists for
+each kind of name part (**Token**: title, forename, surname, prefix, suffix…), then
+filling name-shaped **Patterns** such as `{title}{forename}{surname:2}` to produce
+**AlterEgos**. The domain terms are defined in [CONTEXT.md](CONTEXT.md). Use them in
+code, UI copy and commits.
+
+## Stack
+
+Laravel 12 on PHP 8.4, SQLite, Blade views with Alpine.js, Tailwind 4 via Vite, and
+PHPUnit 11. It runs locally under [Laravel Herd](https://herd.laravel.com).
+
+## Setup
+
+```powershell
+composer install
+npm install
+copy .env.example .env
+php artisan key:generate
+php artisan app:rebuild-env
+```
+
+`app:rebuild-env` clears caches, runs `migrate:fresh` and seeds tokens, words and
+patterns from `resources/`. Re-run it any time you want a clean database. **It wipes
+the local database.**
+
+With Herd, the site is served at `http://fun-alter-ego-gram.test`. Without Herd, run
+`composer dev`. It starts the server, a queue worker, log tailing and Vite together.
+
+## Background search
+
+Target search runs **inline** by default (`SEARCH_QUEUE` empty). To run it on a queue
+instead, set `SEARCH_QUEUE=search` in `.env` and start a worker:
+
+```powershell
+php artisan queue:work --queue=search
+```
+
+The Target pages warn when no worker heartbeat has been seen within
+`QUEUE_HEARTBEAT_FRESH_SECONDS`.
+
+## Where the data lives
+
+| Path | What |
+| --- | --- |
+| `resources/token_words/<token>/{fun,ok,boring}.txt` | Word catalog source of truth. Seeded into the DB. |
+| `resources/patterns/patterns.json` | Pattern catalog, seeded into the DB. |
+| `database/database.sqlite` | Local DB (git-ignored). |
+
+Words added in the UI live only in the database until you **commit** them from the
+Words page (`/words`). Committing writes them back into `resources/token_words` and
+first takes a zip backup of that folder.
+
+## Useful commands
+
+| Command | Purpose |
+| --- | --- |
+| `php artisan app:rebuild-env` | Fresh DB + seed (`--no-seed`, `--with-replays`) |
+| `php artisan patterns:generate --dry-run` | Regenerate the Pattern catalog |
+| `php artisan patterns:list --like=surname` | Browse stored Patterns |
+| `php artisan words:import <dir>` | Import plain-text token word lists |
+| `php artisan token_words:build --save` | Rebuild `resources/token_words` from sources |
+| `php artisan targets:recompute-signatures --dry-run` | Recheck Target Signatures |
+
+## Tests and style
+
+```powershell
+composer test
+```
+
+```powershell
+vendor/bin/pint
+```
+
+Tests use in-memory SQLite (see `phpunit.xml`) and need no `.env`.
+
+## Project docs
+
+- [CONTEXT.md](CONTEXT.md): domain glossary
+- [CLAUDE.md](CLAUDE.md): orientation for AI coding assistants (useful for humans too)
+- [docs/brief.txt](docs/brief.txt): the original idea
+- `docs/archive/`: early specs and plans, kept for history. They no longer match the code.

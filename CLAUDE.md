@@ -1,0 +1,62 @@
+# CLAUDE.md
+
+Fun Alter-Ego-Gram: a constrained anagram generator (Laravel 12, PHP 8.4, SQLite).
+See [README.md](README.md) for setup and commands.
+
+## Read first
+
+- **[CONTEXT.md](CONTEXT.md) is the domain glossary.** Use its terms (Target, Signature,
+  Remainder, Pin, Token, Pattern, AlterEgo, Target search, Target progress, Word
+  catalog, Representative, Pattern catalog) in code, UI copy and commit messages, and
+  respect its *Avoid* lists. If a new concept appears, add it there.
+- Work in progress is specced under `.scratch/<feature>/` (a `map.md` plus numbered
+  decision tickets in `issues/`). Read the relevant map before touching that feature.
+- `docs/archive/` is historical and does **not** describe the current code.
+
+## Commands
+
+- Tests: `composer test`. Narrow with `php artisan test --filter=TargetSearchTest`.
+- Style: `vendor/bin/pint` (check only: `vendor/bin/pint --test`)
+- Fresh local DB: `php artisan app:rebuild-env` (destructive: `migrate:fresh` + seed)
+- PHP comes from Herd (`php.bat`). Run it from PowerShell. It may not be on the Git Bash PATH.
+
+## Architecture
+
+HTTP controllers are being thinned. Domain behaviour belongs behind these service
+seams in `app/Services`, which return DTOs from `app/Dtos`:
+
+| Seam | Owns |
+| --- | --- |
+| `TargetSearch` | Creating a Target, matching Token words, filling Patterns, resuming search |
+| `TargetProgress` | Target list/progress queries and starring AlterEgos |
+| `WordCatalog` | Token word CRUD, fun/ok/boring curation, deferral |
+| `WordCommitService` | Writing uncommitted DB words back to `resources/token_words` |
+| `PatternCatalog` | Pattern list/CRUD, ranking, export, CLI listing |
+
+Search pipeline: `TargetSearch` → `FillPatternSignaturesJob` /
+`FillPatternSignaturesService` (DFS over Token signatures) →
+`ExpandSignaturedPatternsJob` / `ExpandSignaturedPatternService` (formats AlterEgos
+via `PhraseDto`). Jobs go through `App\Traits\ScalesJobs::scaledDispatch`, which runs
+them inline unless `config('search.queue')` is set.
+
+Routes: `routes/web.php` serves the Blade pages. `routes/api.php` holds the JSON actions
+the pages call (under `/api`).
+
+Views: `resources/views/targets/show.blade.php` is large (Alpine + inline JS).
+Section partials live in `resources/views/targets/show/`.
+
+## Data
+
+- `resources/token_words/<token>/{fun,ok,boring}.txt` and
+  `resources/patterns/patterns.json` are the source of truth. Seeders load them.
+- Never commit database files or backups (`*.sqlite`, `*.bup`). Both are git-ignored.
+
+## Conventions
+
+- Put domain logic in the service seams, not in controllers or Blade.
+- Add tests for new behaviour. Tests run on in-memory SQLite with `RefreshDatabase`.
+- Prefer idempotent writes (`upsert`/`firstOrCreate`) for bulk and repeatable operations.
+- Commit messages: one sentence saying what moved or changed and why, in domain terms
+  (see `git log`).
+- Laravel Boost is installed (`php artisan boost:mcp`). Its generic Laravel
+  guidelines are in `.junie/guidelines.md`.

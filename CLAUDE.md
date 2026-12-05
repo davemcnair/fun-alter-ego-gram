@@ -60,3 +60,21 @@ Section partials live in `resources/views/targets/show/`.
   (see `git log`).
 - Laravel Boost is installed (`php artisan boost:mcp`). Its generic Laravel
   guidelines are in `.junie/guidelines.md`.
+
+## Git workflow
+
+Solo project: no pull requests, no reviews.
+
+- Small fixes and chores: commit straight to `master`.
+- Features: a short-lived branch named for the feature (e.g. `remainder-explorer`),
+  then merge it into `master` locally (fast-forward when possible) once tests pass.
+- One commit per coherent change. Message: one sentence in domain terms saying what
+  changed and why.
+- Don't push unless asked.
+
+## Backlog
+
+- `BACKLOG.md` (gitignored) holds ideas the user captures mid-task.
+- When the user says "later: …" (or "backlog: …"), append a one-line item under `## Open` in `BACKLOG.md` with today's date, acknowledge briefly, and carry on with the current task. Don't start it.
+- After a commit, or when asked "what's on the backlog?", triage the open items: independent of current work → offer a parallel session in its own worktree; touches the same files or depends on unmerged work → next, after merge; tiny → do here.
+- When an item is finished, move it to `## Done`.

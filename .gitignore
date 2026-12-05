@@ -26,3 +26,6 @@ Thumbs.db
 
 # Local database backups
 /database/*.bup
+
+# Personal backlog
+/BACKLOG.md

@@ -125,7 +125,7 @@ class PatternCatalogTest extends TestCase
             'standard'
         );
 
-        $all = $catalog->list(new PatternCatalogQuery());
+        $all = $catalog->list(new PatternCatalogQuery);
         $this->assertArrayHasKey('title', $all->tokenOptions);
         $this->assertGreaterThan(3, $all->items->count());
 
@@ -261,7 +261,7 @@ class PatternCatalogTest extends TestCase
         $this->insertListedPattern('{forename}{surname}', 1, 4);
         $this->insertListedPattern('{title}{forename}{surname}', 2, 6);
 
-        $snapshot = app(PatternCatalog::class)->listPage(new PatternCatalogPageQuery());
+        $snapshot = app(PatternCatalog::class)->listPage(new PatternCatalogPageQuery);
 
         $this->assertSame(20, $snapshot->items->perPage());
         $this->assertSame(2, $snapshot->items->total());

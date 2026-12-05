@@ -8,10 +8,9 @@ use Illuminate\Support\Facades\File;
 
 class TokenSeedService
 {
-
     public function seedFromResources(string $basePath): array
     {
-        if (!File::exists($basePath)) {
+        if (! File::exists($basePath)) {
             throw new \RuntimeException("token_words directory not found: $basePath");
         }
 
@@ -26,24 +25,29 @@ class TokenSeedService
         ];
 
         $summary = [];
-        $dirs = array_values(array_filter(File::directories($basePath), fn($p) => File::isDirectory($p)));
+        $dirs = array_values(array_filter(File::directories($basePath), fn ($p) => File::isDirectory($p)));
 
         foreach ($dirs as $dir) {
             $name = basename($dir);
             $prio = $prioMap[$name] ?? 999;
 
-            $okFile = $dir . DIRECTORY_SEPARATOR . 'ok.txt';
-            $funFile = $dir . DIRECTORY_SEPARATOR . 'fun.txt';
-            $boringFile = $dir . DIRECTORY_SEPARATOR . 'boring.txt';
+            $okFile = $dir.DIRECTORY_SEPARATOR.'ok.txt';
+            $funFile = $dir.DIRECTORY_SEPARATOR.'fun.txt';
+            $boringFile = $dir.DIRECTORY_SEPARATOR.'boring.txt';
 
             $readLines = function ($filePath) {
-                if (!File::exists($filePath)) return [];
+                if (! File::exists($filePath)) {
+                    return [];
+                }
                 $content = File::get($filePath);
                 $lines = [];
                 foreach (preg_split('/\R/u', $content) as $line) {
                     $line = trim($line);
-                    if ($line !== '') $lines[] = $line;
+                    if ($line !== '') {
+                        $lines[] = $line;
+                    }
                 }
+
                 return $lines;
             };
 
@@ -59,14 +63,22 @@ class TokenSeedService
             foreach ($all as $word) {
                 $sig = NameNormalizer::anagramSignature($word)->signature;
                 $len = strlen($sig);
-                if ($len === 0) continue;
-                if ($min === null || $len < $min) $min = $len;
+                if ($len === 0) {
+                    continue;
+                }
+                if ($min === null || $len < $min) {
+                    $min = $len;
+                }
             }
             $minLen = $min ?? 0;
 
             $maxMultiples = 1;
-            if ($name === 'forename') $maxMultiples = 2;
-            if ($name === 'surname') $maxMultiples = 5;
+            if ($name === 'forename') {
+                $maxMultiples = 2;
+            }
+            if ($name === 'surname') {
+                $maxMultiples = 5;
+            }
 
             DB::table('tokens')->updateOrInsert(
                 ['name' => $name],

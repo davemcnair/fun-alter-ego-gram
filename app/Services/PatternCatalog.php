@@ -88,7 +88,7 @@ final class PatternCatalog
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function create(array $data): Pattern
     {
@@ -99,7 +99,7 @@ final class PatternCatalog
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function update(Pattern $pattern, array $data): Pattern
     {
@@ -136,10 +136,12 @@ final class PatternCatalog
 
         $getMax = function (string $name, int $default) use ($tokens) {
             $t = $tokens->get($name);
+
             return $t ? (int) $t->max_multiples : $default;
         };
         $getMinLen = function (string $name, int $default = 0) use ($tokens) {
             $t = $tokens->get($name);
+
             return $t ? (int) $t->min_length : $default;
         };
         $exists = function (string $name) use ($tokens) {
@@ -182,6 +184,7 @@ final class PatternCatalog
             if ($hon > 0) {
                 $parts[] = '{honorific}';
             }
+
             return implode('', $parts);
         };
 
@@ -265,8 +268,10 @@ final class PatternCatalog
                 if ($la === $lb) {
                     return strcmp($a['template'], $b['template']);
                 }
+
                 return $la <=> $lb;
             }
+
             return $a['score'] <=> $b['score'];
         });
 
@@ -340,7 +345,7 @@ final class PatternCatalog
     }
 
     /**
-     * @param list<int> $ids
+     * @param  list<int>  $ids
      */
     public function reorder(array $ids): int
     {
@@ -395,7 +400,7 @@ final class PatternCatalog
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      * @return array{
      *   template: string,
      *   popularity_rank: int,
@@ -437,7 +442,7 @@ final class PatternCatalog
     }
 
     /**
-     * @param array{title:int, fn:int, ini:int, pre:int, sn:int, suf:int, hon:int} $p
+     * @param  array{title:int, fn:int, ini:int, pre:int, sn:int, suf:int, hon:int}  $p
      */
     private function score(array $p, string $tpl): int
     {
@@ -489,6 +494,7 @@ final class PatternCatalog
         if ($tpl === '{title}{forename}{surname}') {
             return -998;
         }
+
         return $score;
     }
 }

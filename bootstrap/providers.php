@@ -1,6 +1,9 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\QueueHeartbeatServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Providers\QueueHeartbeatServiceProvider::class,
+    AppServiceProvider::class,
+    QueueHeartbeatServiceProvider::class,
 ];

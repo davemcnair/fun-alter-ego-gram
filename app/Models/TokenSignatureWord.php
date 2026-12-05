@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -50,10 +51,9 @@ class TokenSignatureWord extends Model
         return Attribute::make(
             get: fn () => $this->list_type === 'ok'
                 && in_array($this->tokenSignature->token->name, [
-                        Token::TOKEN_NAME_FORENAME,
-                        Token::TOKEN_NAME_SURNAME
-                    ], true)
+                    Token::TOKEN_NAME_FORENAME,
+                    Token::TOKEN_NAME_SURNAME,
+                ], true)
         );
     }
 }
-

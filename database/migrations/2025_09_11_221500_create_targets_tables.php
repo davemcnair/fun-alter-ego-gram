@@ -31,7 +31,7 @@ return new class extends Migration
             $table->dateTime('finished_at', 6)->nullable();
             $table->unsignedInteger('elapsed_ms')->nullable();
             $table->timestamps();
-            $table->unique(['target_id','pattern_id']);
+            $table->unique(['target_id', 'pattern_id']);
         });
 
         /**
@@ -40,7 +40,6 @@ return new class extends Migration
          *      $table->unique(['target_pattern_id', 'pattern_ids_csv'], 'tsp_pattern_unique');
          * todo: consider set equivalence, shudder...
          */
-
         Schema::create('target_signatured_patterns', function (Blueprint $table) {
             $table->id();
             $table->foreignId('target_pattern_id')->constrained('target_patterns')->onDelete('cascade');
@@ -77,7 +76,7 @@ return new class extends Migration
             $table->unique([
                 'target_signatured_pattern_id',
                 'target_token_signature_id',
-                'position'
+                'position',
             ], 'tsp_position_unique');
 
             // Optional: Add index for querying by position
@@ -107,7 +106,7 @@ return new class extends Migration
             $table->boolean('isFun')->default(false);
             $table->boolean('hasBoring')->default(false);
             $table->boolean('hasDeferred')->default(false);
-            $table->unique(['target_signatured_pattern_id','phrase']);
+            $table->unique(['target_signatured_pattern_id', 'phrase']);
             $table->timestamps();
         });
 

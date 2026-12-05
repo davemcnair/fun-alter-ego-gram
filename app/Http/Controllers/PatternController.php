@@ -24,7 +24,7 @@ class PatternController extends Controller
 
     public function create()
     {
-        $pattern = new Pattern();
+        $pattern = new Pattern;
 
         return view('patterns.create', compact('pattern'));
     }

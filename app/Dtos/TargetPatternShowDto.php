@@ -9,22 +9,20 @@ use Spatie\LaravelData\Data;
 class TargetPatternShowDto extends Data
 {
     public function __construct(
-        public int        $id,
-        public string     $status,
-        public string     $template,
-        public int        $alterEgosCount,
-        public int        $funAlterEgosCount,
-        public int        $boringAlterEgosCount,
-        public int        $deferredAlterEgosCount,
+        public int $id,
+        public string $status,
+        public string $template,
+        public int $alterEgosCount,
+        public int $funAlterEgosCount,
+        public int $boringAlterEgosCount,
+        public int $deferredAlterEgosCount,
         public Collection $alterEgos,
-        public string     $elapsed,
-    )
-    {
-    }
+        public string $elapsed,
+    ) {}
 
     public static function fromTargetPattern(TargetPattern $targetPattern): self
     {
-        $alterEgos = $targetPattern->alterEgos->map(fn($ae) => new PhraseDto(
+        $alterEgos = $targetPattern->alterEgos->map(fn ($ae) => new PhraseDto(
             $ae->phrase,
             $ae->isFun,
             $ae->hasBoring,
@@ -38,9 +36,9 @@ class TargetPatternShowDto extends Data
             status: $targetPattern->status->value,
             template: $targetPattern->pattern->template,
             alterEgosCount: count($alterEgos),
-            funAlterEgosCount: count($alterEgos->filter(fn($ae) => $ae->isFun)),
-            boringAlterEgosCount: count($alterEgos->filter(fn($ae) => $ae->hasBoring)),
-            deferredAlterEgosCount: count($alterEgos->filter(fn($ae) => $ae->hasDeferred)),
+            funAlterEgosCount: count($alterEgos->filter(fn ($ae) => $ae->isFun)),
+            boringAlterEgosCount: count($alterEgos->filter(fn ($ae) => $ae->hasBoring)),
+            deferredAlterEgosCount: count($alterEgos->filter(fn ($ae) => $ae->hasDeferred)),
             alterEgos: $alterEgos,
             elapsed: number_format(($targetPattern->elapsed_ms ?? 0) / 1000, 1),
         );

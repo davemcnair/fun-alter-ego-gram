@@ -11,6 +11,5 @@ final readonly class PatternCatalogRow
         public string $template,
         public string $example,
         public int $minLength,
-    ) {
-    }
+    ) {}
 }

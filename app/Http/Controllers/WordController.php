@@ -9,10 +9,8 @@ use App\Support\NameNormalizer;
 use Illuminate\Http\Request;
 use Throwable;
 
-
 class WordController extends Controller
 {
-
     public function index(Request $request, WordCatalog $catalog)
     {
         $query = new WordCatalogQuery(
@@ -49,6 +47,7 @@ class WordController extends Controller
     {
         // minimal placeholder for form binding
         $word = (object) ['word' => '', 'token_type' => '', 'list_type' => ''];
+
         return view('words.create', compact('word'));
     }
 
@@ -59,12 +58,12 @@ class WordController extends Controller
         if ($signature === '') {
             return back()->withErrors(['word' => 'Please include at least one letter.'])->withInput();
         }
-        $token = strtolower((string)$data['token_type']);
-        $list = (string)$data['list_type'];
+        $token = strtolower((string) $data['token_type']);
+        $list = (string) $data['list_type'];
 
         $catalog = app(WordCatalog::class);
 
-        if (!$request->boolean('confirm', false)) {
+        if (! $request->boolean('confirm', false)) {
             [$existing, $selectedId] = $catalog->existingAnagrams($token, $signature);
             if ($existing->isNotEmpty()) {
                 return view('words.confirm_anagrams', [
@@ -76,13 +75,14 @@ class WordController extends Controller
                 ]);
             }
             $catalog->add($token, $data['word'], $list);
+
             return redirect()->route('words.index')->with('status', 'Word created.');
         }
 
-        $choice = (string)$request->get('search_choice', 'new');
+        $choice = (string) $request->get('search_choice', 'new');
         $selectedExistingId = null;
         if (str_starts_with($choice, 'existing:')) {
-            $selectedExistingId = (int)substr($choice, strlen('existing:'));
+            $selectedExistingId = (int) substr($choice, strlen('existing:'));
         }
 
         $created = null;
@@ -100,23 +100,26 @@ class WordController extends Controller
         // attach token_type for the form
         $ts = $word->tokenSignature()->with('token')->first();
         $word->token_type = $ts?->token?->name ?? '';
+
         return view('words.edit', compact('word'));
     }
 
     public function update(Request $request, TokenSignatureWord $word)
     {
         $data = $this->validateData($request, $word->id);
-        $newToken = strtolower((string)$data['token_type']);
-        $newWord = (string)$data['word'];
-        $newList = (string)$data['list_type'];
+        $newToken = strtolower((string) $data['token_type']);
+        $newWord = (string) $data['word'];
+        $newList = (string) $data['list_type'];
 
         $created = app(WordCatalog::class)->replace($word, $newToken, $newWord, $newList);
+
         return redirect()->route('words.index')->with('status', 'Word updated.');
     }
 
     public function destroy(TokenSignatureWord $word, WordCatalog $catalog)
     {
         $catalog->delete($word);
+
         return redirect()->route('words.index')->with('status', 'Word deleted.');
     }
 
@@ -127,6 +130,7 @@ class WordController extends Controller
         if (! ($result['ok'] ?? false)) {
             return response()->json($result, 400);
         }
+
         return response()->json($result);
     }
 
@@ -136,15 +140,16 @@ class WordController extends Controller
         if (! ($result['ok'] ?? false)) {
             return response()->json($result, 400);
         }
+
         return response()->json($result);
     }
 
     private function validateData(Request $request, ?int $ignoreId = null): array
     {
         return $request->validate([
-            'word' => ['required','string','max:100'],
-            'token_type' => ['required','string','max:50'],
-            'list_type' => ['required','string','max:50'],
+            'word' => ['required', 'string', 'max:100'],
+            'token_type' => ['required', 'string', 'max:50'],
+            'list_type' => ['required', 'string', 'max:50'],
         ], [], [
             'word' => 'Word',
             'token_type' => 'Token type',
@@ -161,15 +166,16 @@ class WordController extends Controller
         if ($fh === false) {
             return response()->json(['ok' => false, 'error' => 'Unable to create lock'], 500);
         }
-        if (!@flock($fh, LOCK_EX | LOCK_NB)) {
+        if (! @flock($fh, LOCK_EX | LOCK_NB)) {
             return response()->json(['ok' => false, 'error' => 'Commit already in progress'], 409);
         }
 
         try {
             $result = app(WordCatalog::class)->commit();
+
             return response()->json([
                 'ok' => true,
-                'committed_count' => (int)($result['committed_count'] ?? 0),
+                'committed_count' => (int) ($result['committed_count'] ?? 0),
                 'backup' => $result['backup'] ?? null,
                 'sample_changes' => array_slice($result['changes'] ?? [], 0, 5),
             ]);

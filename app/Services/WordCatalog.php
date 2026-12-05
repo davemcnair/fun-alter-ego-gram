@@ -13,14 +13,13 @@ use App\Models\TokenSignature;
 use App\Models\TokenSignatureWord;
 use App\Support\NameNormalizer;
 use DateTime;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
 final class WordCatalog
 {
-    public function __construct(private readonly WordCommitService $commit)
-    {
-    }
+    public function __construct(private readonly WordCommitService $commit) {}
 
     public function add(
         string $tokenName,
@@ -67,7 +66,7 @@ final class WordCatalog
     }
 
     /**
-     * @return array{0: \Illuminate\Support\Collection<int, TokenSignatureWord>, 1: ?int}
+     * @return array{0: Collection<int, TokenSignatureWord>, 1: ?int}
      */
     public function existingAnagrams(string $tokenName, string $signature): array
     {
@@ -296,7 +295,7 @@ final class WordCatalog
     }
 
     /**
-     * @param list<int> $signatureIds
+     * @param  list<int>  $signatureIds
      * @return array<int, list<array{id: int, word: string}>>
      */
     private function anagramsBySignatureId(array $signatureIds): array

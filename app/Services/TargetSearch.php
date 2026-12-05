@@ -30,10 +30,10 @@ final class TargetSearch
 
     public function __construct()
     {
-        $this->targets = new TargetService();
-        $this->wordMatch = new WordMatchService();
-        $this->fill = new FillPatternSignaturesService();
-        $this->expand = new ExpandSignaturedPatternService();
+        $this->targets = new TargetService;
+        $this->wordMatch = new WordMatchService;
+        $this->fill = new FillPatternSignaturesService;
+        $this->expand = new ExpandSignaturedPatternService;
     }
 
     /**
@@ -58,6 +58,7 @@ final class TargetSearch
     public function resume(Target $target): Target
     {
         $this->run($target);
+
         return $target->fresh();
     }
 
@@ -137,6 +138,7 @@ final class TargetSearch
                 $target->status = TargetStatus::processed;
                 $target->save();
             }
+
             return;
         }
 
@@ -233,8 +235,8 @@ final class TargetSearch
     }
 
     /**
-     * @param array<int, int> $storedWordBasedMins
-     * @param array<int, int> $matchingWordBasedMins
+     * @param  array<int, int>  $storedWordBasedMins
+     * @param  array<int, int>  $matchingWordBasedMins
      */
     private function filterPatternsForTarget(
         int $targetLength,

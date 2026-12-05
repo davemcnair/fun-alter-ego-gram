@@ -12,6 +12,7 @@ use Throwable;
 class AppServiceProvider extends ServiceProvider
 {
     use ScalesJobs;
+
     /**
      * Register any application services.
      */
@@ -26,9 +27,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         try {
-            Event::listen(TokenWordAdded::class, function($event){
+            Event::listen(TokenWordAdded::class, function ($event) {
                 // Use scaledDispatch from ScalesJobs trait to honor queue configuration
-                $this->scaledDispatch(BackfillNewWordMatchesJob::class, (int)$event->tokenSignatureWordId);
+                $this->scaledDispatch(BackfillNewWordMatchesJob::class, (int) $event->tokenSignatureWordId);
             });
         } catch (Throwable $e) {
             // In some CLI/test contexts Event may not be bound; ignore

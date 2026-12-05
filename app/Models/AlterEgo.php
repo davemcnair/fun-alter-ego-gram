@@ -27,5 +27,4 @@ class AlterEgo extends Model
     {
         return $this->belongsTo(TargetSignaturedPattern::class);
     }
-
 }

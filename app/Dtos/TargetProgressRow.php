@@ -14,6 +14,5 @@ final readonly class TargetProgressRow
         public int $newMatches,
         public ?string $lastProcessed,
         public int $unseenMatches,
-    ) {
-    }
+    ) {}
 }

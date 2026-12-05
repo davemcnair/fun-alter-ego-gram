@@ -7,8 +7,8 @@ use App\Jobs\ExpandSignaturedPatternsJob;
 use App\Models\Pattern;
 use App\Models\TargetPattern;
 use App\Models\TargetTokenSignature;
-use App\Traits\ScalesJobs;
 use App\Support\Metrics;
+use App\Traits\ScalesJobs;
 use Generator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +28,7 @@ class FillPatternSignaturesService
         Log::info("Filling signatures for target pattern: $targetPatternId");
         /** @var TargetPattern $targetPattern */
         $targetPattern = TargetPattern::find($targetPatternId);
-        if (!$targetPattern) {
+        if (! $targetPattern) {
             return;
         }
 
@@ -53,10 +53,10 @@ class FillPatternSignaturesService
         Log::info('fill.start', [
             'target_id' => $targetPattern->target_id,
             'target_pattern_id' => $targetPattern->id,
-            'template' => (string)($targetPattern->pattern->template ?? ''),
+            'template' => (string) ($targetPattern->pattern->template ?? ''),
         ]);
 
-        $patternTokenPositions = Pattern::parsePatternTokenSlotPositions((string)$targetPattern->pattern->template);
+        $patternTokenPositions = Pattern::parsePatternTokenSlotPositions((string) $targetPattern->pattern->template);
 
         // Ensure required relations are loaded to avoid N+1 when building candidates
         $targetPattern->loadMissing(
@@ -70,14 +70,17 @@ class FillPatternSignaturesService
         // Rarity-first slot ordering: order by ascending candidate count per token
         $tokenSignatureCountsByTokenId = [];
         foreach ($targetPattern->target->tokenSignatures as $targetTokenSignature) {
-            $token_id = (int)$targetTokenSignature->tokenSignature->token_id;
+            $token_id = (int) $targetTokenSignature->tokenSignature->token_id;
             $tokenSignatureCountsByTokenId[$token_id] = ($tokenSignatureCountsByTokenId[$token_id] ?? 0) + 1;
         }
         $tokenPositionsOrderedBySignatureCount = $patternTokenPositions; // copy
-        uasort($tokenPositionsOrderedBySignatureCount, function($aTokenId, $bTokenId) use ($tokenSignatureCountsByTokenId) {
+        uasort($tokenPositionsOrderedBySignatureCount, function ($aTokenId, $bTokenId) use ($tokenSignatureCountsByTokenId) {
             $ac = $tokenSignatureCountsByTokenId[$aTokenId] ?? PHP_INT_MAX;
             $bc = $tokenSignatureCountsByTokenId[$bTokenId] ?? PHP_INT_MAX;
-            if ($ac === $bc) return 0;
+            if ($ac === $bc) {
+                return 0;
+            }
+
             return $ac < $bc ? -1 : 1;
         });
 
@@ -95,15 +98,16 @@ class FillPatternSignaturesService
             $count++;
             if ($count % 1000 === 0) {
                 try {
-                    Log::info($targetPattern->target->name . '/' . ((string)$targetPattern->pattern->template) . ' :' . $count . ' filled');
-                } catch (Throwable $e) {}
+                    Log::info($targetPattern->target->name.'/'.((string) $targetPattern->pattern->template).' :'.$count.' filled');
+                } catch (Throwable $e) {
+                }
                 $this->bulkInsert($signaturePatterns);
                 $signaturePatterns = [];
             }
         }
 
         // Flush any remaining batched rows
-        if (!empty($signaturePatterns)) {
+        if (! empty($signaturePatterns)) {
             $this->bulkInsert($signaturePatterns);
         }
         Metrics::counter('signatured_patterns_generated', $count, [
@@ -160,7 +164,7 @@ class FillPatternSignaturesService
                 }
 
                 // Time pivot insert
-                if (!empty($pivotRecords)) {
+                if (! empty($pivotRecords)) {
                     $pivotStart = microtime(true);
                     DB::table('target_signatured_pattern_target_token_signature')
                         ->insert($pivotRecords);
@@ -186,7 +190,7 @@ class FillPatternSignaturesService
     }
 
     /**
-     * @param Collection<int, TargetTokenSignature> $targetTokenSignatures
+     * @param  Collection<int, TargetTokenSignature>  $targetTokenSignatures
      */
     private function generateSignaturedPatterns(
         array $targetLetterCountsNeeded,
@@ -195,12 +199,12 @@ class FillPatternSignaturesService
     ): Generator {
         $tokenSignaturesByTokenId = $this->buildGroupedTargetTokenSignaturesByTokenId($targetTokenSignatures);
 
-        $dfs = new DfsService();
+        $dfs = new DfsService;
         yield from $dfs->dfs($patternTokenPositions, $targetLetterCountsNeeded, $tokenSignaturesByTokenId, []);
     }
 
     /**
-     * @param Collection<int, TargetTokenSignature> $targetTokenSignatures
+     * @param  Collection<int, TargetTokenSignature>  $targetTokenSignatures
      * @return array<int, array{
      *   targetTokenSignatures: array<int, TargetTokenSignature>,
      *   maxLetterCounts: array<string, int>,
@@ -221,6 +225,7 @@ class FillPatternSignaturesService
                 if ($a->tokenSignature->signature->length === $b->tokenSignature->signature->length) {
                     return $a->tokenSignature->signature->signature <=> $b->tokenSignature->signature->signature;
                 }
+
                 return $a->tokenSignature->signature->length <=> $b->tokenSignature->signature->length;
             });
 

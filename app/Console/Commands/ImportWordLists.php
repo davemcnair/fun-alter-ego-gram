@@ -4,20 +4,22 @@ namespace App\Console\Commands;
 
 use App\Services\WordCatalog;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 
 class ImportWordLists extends Command
 {
     protected $signature = 'words:import {base=storage/app/wordlists}';
+
     protected $description = 'Import token-type word lists (plain text) into the database. Example bases: resources/wordlists or storage/app/wordlists';
 
     public function handle()
     {
         $basePath = $this->argument('base');
 
-        if (!File::exists($basePath)) {
+        if (! File::exists($basePath)) {
             $this->warn("Base path not found: {$basePath}");
+
             return self::FAILURE;
         }
         DB::transaction(function () use ($basePath) {
@@ -38,6 +40,7 @@ class ImportWordLists extends Command
         });
 
         $this->info('Imported all word lists with normalization');
+
         return self::SUCCESS;
     }
 }

@@ -8,6 +8,5 @@ final readonly class PatternCatalogPageRow
         public int $rank,
         public string $template,
         public int $minLength,
-    ) {
-    }
+    ) {}
 }

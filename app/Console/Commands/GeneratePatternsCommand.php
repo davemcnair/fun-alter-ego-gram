@@ -19,22 +19,24 @@ class GeneratePatternsCommand extends Command
             $res = $catalog->generate($dry);
         } catch (\Throwable $e) {
             $this->error($e->getMessage());
+
             return self::FAILURE;
         }
 
         if ($dry) {
-            $this->info('Dry run: generated ' . count($res['list']) . ' patterns.');
+            $this->info('Dry run: generated '.count($res['list']).' patterns.');
         } else {
-            $this->info('Stored ' . ($res['stored'] ?? 0) . ' patterns.');
+            $this->info('Stored '.($res['stored'] ?? 0).' patterns.');
         }
 
         if ($printN > 0) {
-            $this->line('Top ' . $printN . ' patterns:');
-            for ($i=0; $i < min($printN, count($res['list'])); $i++) {
+            $this->line('Top '.$printN.' patterns:');
+            for ($i = 0; $i < min($printN, count($res['list'])); $i++) {
                 $row = $res['list'][$i];
-                $this->line(sprintf('%4d. %s', $i+1, $row['template']));
+                $this->line(sprintf('%4d. %s', $i + 1, $row['template']));
             }
         }
+
         return self::SUCCESS;
     }
 }

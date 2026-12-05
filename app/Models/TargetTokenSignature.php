@@ -32,7 +32,7 @@ class TargetTokenSignature extends Model
     /**
      * Link provided TokenSignature rows to the target.
      * Existing links are left untouched. Newly linked rows get timestamps.
-     * 
+     *
      * Uses query-based approach to avoid loading all words into memory.
      */
     public static function bulkInsertOrIgnore(Target $target, Collection $tokenSignatures): array
@@ -42,12 +42,12 @@ class TargetTokenSignature extends Model
 
         // Use direct SQL query to insert word records without loading models into memory
         // This is much more memory-efficient than loading all TokenSignatureWord models
-        if (!empty($signatureIds)) {
+        if (! empty($signatureIds)) {
             // Insert word records using a subquery - avoids loading all words into PHP memory
             // Process in chunks to handle large signature lists and prevent query size limits
             $chunkSize = 100; // Process signatures in chunks
             $signatureChunks = array_chunk($signatureIds, $chunkSize);
-            
+
             foreach ($signatureChunks as $chunk) {
                 // Use raw SQL with proper parameter binding to insert word records directly
                 // This avoids loading TokenSignatureWord models into memory
@@ -56,16 +56,16 @@ class TargetTokenSignature extends Model
                     [$target->id, $now, $now],
                     $chunk
                 );
-                
+
                 // Detect database driver to use correct INSERT IGNORE syntax
                 $driver = DB::getDriverName();
-                $insertIgnoreSyntax = match($driver) {
+                $insertIgnoreSyntax = match ($driver) {
                     'sqlite' => 'INSERT OR IGNORE',
                     'mysql', 'mariadb' => 'INSERT IGNORE',
                     'pgsql' => 'INSERT',
                     default => 'INSERT IGNORE',
                 };
-                
+
                 // For PostgreSQL, we need to use ON CONFLICT instead
                 if ($driver === 'pgsql') {
                     DB::statement("
@@ -94,7 +94,7 @@ class TargetTokenSignature extends Model
                         WHERE tsw.token_signature_id IN ($placeholders)
                     ", $params);
                 }
-                
+
                 // Free memory after each chunk
                 unset($chunk, $placeholders, $params);
             }
@@ -113,7 +113,7 @@ class TargetTokenSignature extends Model
         // Prepare new signature links
         $newRows = [];
         foreach ($signatureIds as $sid) {
-            if (!isset($existingSet[$sid])) {
+            if (! isset($existingSet[$sid])) {
                 $newRows[] = [
                     'target_id' => $target->id,
                     'token_signature_id' => $sid,
@@ -124,7 +124,7 @@ class TargetTokenSignature extends Model
         }
 
         // Bulk insert new signature links
-        if (!empty($newRows)) {
+        if (! empty($newRows)) {
             DB::table('target_token_signatures')->insert($newRows);
         }
 

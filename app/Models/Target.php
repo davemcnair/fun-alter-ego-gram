@@ -77,6 +77,7 @@ class Target extends Model
         if (empty($this->signature)) {
             return collect();
         }
+
         return static::query()
             ->where('signature', $this->signature)
             ->where('id', '!=', $this->id)

@@ -21,10 +21,10 @@ final class ExpandSignaturedPatternService
     {
         $targetPattern = TargetPattern::with([
             'signaturedPatterns.targetTokenSignatures.tokenSignature.token',
-            'signaturedPatterns.targetTokenSignatures.tokenSignature.words'
+            'signaturedPatterns.targetTokenSignatures.tokenSignature.words',
         ])->find($targetPatternId);
 
-        if (!$targetPattern) {
+        if (! $targetPattern) {
             return;
         }
 
@@ -66,8 +66,8 @@ final class ExpandSignaturedPatternService
                         $tokenSignatureWord->is_deferred,
                         true,
                     );
-                    if ($unusedTargetTokenSignatureWord = TargetTokenSignatureWord::where('target_id',$target->id)
-                        ->where('token_signature_word_id',$tokenSignatureWord->id)
+                    if ($unusedTargetTokenSignatureWord = TargetTokenSignatureWord::where('target_id', $target->id)
+                        ->where('token_signature_word_id', $tokenSignatureWord->id)
                         ->where('usedInPhrase', false)->first()) {
                         $unusedTargetTokenSignatureWord->usedInPhrase = true;
                         $unusedTargetTokenSignatureWord->save();
@@ -141,7 +141,8 @@ final class ExpandSignaturedPatternService
                 $targetPattern->elapsed_ms = $dur;
                 $targetPattern->save();
             }
-        } catch (Throwable $e) { /* ignore */ }
+        } catch (Throwable $e) { /* ignore */
+        }
 
         Log::info('expand.complete', [
             'target_id' => $target->id,
@@ -161,7 +162,7 @@ final class ExpandSignaturedPatternService
     /**
      * Generate all combinations of words, taking one word from each position.
      *
-     * @param array<int, array<WordDto>> $wordsByPosition
+     * @param  array<int, array<WordDto>>  $wordsByPosition
      * @return array<array<WordDto>>
      */
     private function generateWordCombinations(array $wordsByPosition): array

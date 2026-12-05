@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum TargetPatternStatus : string
+enum TargetPatternStatus: string
 {
     // ready to be filled
     case PENDING = 'pending';
@@ -24,5 +24,4 @@ enum TargetPatternStatus : string
     {
         return $this === self::DEFERRED;
     }
-
 }

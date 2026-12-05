@@ -13,9 +13,9 @@ final class Metrics
     /**
      * Increment a counter by value.
      *
-     * @param string $name Metric name, e.g., targets_created
-     * @param int $value Amount to increment (default 1)
-     * @param array<string, int|string|bool|null> $tags Context/labels for the metric
+     * @param  string  $name  Metric name, e.g., targets_created
+     * @param  int  $value  Amount to increment (default 1)
+     * @param  array<string, int|string|bool|null>  $tags  Context/labels for the metric
      */
     public static function counter(string $name, int $value = 1, array $tags = []): void
     {
@@ -34,8 +34,8 @@ final class Metrics
     /**
      * Start a timer. Returns a token to pass to end().
      *
-     * @param string $name Metric name, e.g., fill_duration_ms
-     * @param array<string, int|string|bool|null> $tags Context tags
+     * @param  string  $name  Metric name, e.g., fill_duration_ms
+     * @param  array<string, int|string|bool|null>  $tags  Context tags
      * @return array{t0: float, name: string, tags: array<string, int|string|bool|null>}
      */
     public static function start(string $name, array $tags = []): array
@@ -47,8 +47,8 @@ final class Metrics
      * End a timer previously started with start().
      * Emits a structured log line with duration_ms and provided tags.
      *
-     * @param array{t0: float, name: string, tags: array<string, int|string|bool|null>} $token
-     * @param array<string, int|string|bool|null> $extraTags Additional tags to merge
+     * @param  array{t0: float, name: string, tags: array<string, int|string|bool|null>}  $token
+     * @param  array<string, int|string|bool|null>  $extraTags  Additional tags to merge
      * @return int Duration in milliseconds (rounded)
      */
     public static function end(array $token, array $extraTags = []): int
@@ -65,6 +65,7 @@ final class Metrics
         } catch (\Throwable $e) {
             // swallow
         }
+
         return $durationMs;
     }
 }

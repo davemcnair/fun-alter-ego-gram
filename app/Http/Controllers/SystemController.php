@@ -13,6 +13,7 @@ class SystemController extends Controller
         $now = time();
         $age = $last ? ($now - $last) : null;
         $fresh = $age !== null && $age < (int) config('queue.heartbeat_fresh_seconds', 15);
+
         return response()->json([
             'ok' => true,
             'fresh' => $fresh,

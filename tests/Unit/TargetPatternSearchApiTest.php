@@ -19,6 +19,7 @@ class TargetPatternSearchApiTest extends TestCase
     {
         $dto = SignatureDto::fromWord($sig);
         $signature = Signature::firstOrCreate(['signature' => $dto->signature], $dto->defaults);
+
         return Target::create([
             'name' => $name,
             'signature_id' => $signature->id,

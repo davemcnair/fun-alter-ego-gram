@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -29,4 +30,3 @@ class TokenSignature extends Model
         return $this->belongsTo(Signature::class);
     }
 }
-

@@ -42,7 +42,7 @@ class TargetProgressTest extends TestCase
         $this->attachPattern($older, '{surname}', TargetPatternStatus::PENDING);
         $this->attachAlterEgo($this->attachPattern($newer, '{forename}{surname}', TargetPatternStatus::FILLED), 'Jane Ray');
 
-        $snapshot = app(TargetProgress::class)->list(new TargetProgressQuery());
+        $snapshot = app(TargetProgress::class)->list(new TargetProgressQuery);
 
         $this->assertCount(2, $snapshot->items);
         $this->assertInstanceOf(TargetProgressRow::class, $snapshot->items->first());
@@ -75,7 +75,7 @@ class TargetProgressTest extends TestCase
         $this->addMatch($target, 'jane', '2026-01-01 11:00:00');
         $this->addMatch($target, 'ray', '2026-01-01 13:00:00');
 
-        $row = app(TargetProgress::class)->list(new TargetProgressQuery())->items->first();
+        $row = app(TargetProgress::class)->list(new TargetProgressQuery)->items->first();
         $this->assertSame(1, $row->filledMatches);
         $this->assertSame(1, $row->newMatches);
         $this->assertSame('2026-01-01 12:00:00', $row->lastProcessed);
@@ -84,7 +84,7 @@ class TargetProgressTest extends TestCase
         $target->matches_seen_at = null;
         $target->save();
 
-        $unseenAll = app(TargetProgress::class)->list(new TargetProgressQuery())->items->first();
+        $unseenAll = app(TargetProgress::class)->list(new TargetProgressQuery)->items->first();
         $this->assertSame(2, $unseenAll->unseenMatches);
     }
 

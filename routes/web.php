@@ -6,7 +6,7 @@ use App\Http\Controllers\WordController;
 use Illuminate\Support\Facades\Route;
 
 // Web: UI pages only. All actions are under /api/*
-Route::resource('targets', TargetController::class)->only(['index','show','store']);
+Route::resource('targets', TargetController::class)->only(['index', 'show', 'store']);
 Route::post('/targets/bulk-destroy', [TargetController::class, 'bulkDestroy'])->name('targets.bulk-destroy');
 
 // Admin UI pages

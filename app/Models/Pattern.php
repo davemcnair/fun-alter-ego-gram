@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class Pattern extends Model
 {
-
     protected $fillable = [
         'template',
         'popularity_rank',
@@ -25,7 +24,7 @@ class Pattern extends Model
 
     public function has(string $tokenType): bool
     {
-        return match($tokenType) {
+        return match ($tokenType) {
             Token::TOKEN_NAME_TITLE => $this->has_title,
             Token::TOKEN_NAME_FORENAME => $this->forename_count > 0,
             Token::TOKEN_NAME_INITIALS => $this->has_initials,
@@ -43,7 +42,7 @@ class Pattern extends Model
      *   Input:  "{title}{forename}{surname:2}"
      *
      * @return string[]
-*/
+     */
     public static function parsePatternTokenSlotPositions(string $template): array
     {
         $patternTokenPositions = [];
@@ -51,12 +50,13 @@ class Pattern extends Model
         if (preg_match_all('/\{([a-z]+)(?::(\d+))?\}/i', $template, $m, PREG_SET_ORDER)) {
             foreach ($m as $match) {
                 $name = strtolower($match[1]);
-                $count = isset($match[2]) && ctype_digit($match[2]) ? max(1, (int)$match[2]) : 1;
+                $count = isset($match[2]) && ctype_digit($match[2]) ? max(1, (int) $match[2]) : 1;
                 for ($i = 0; $i < $count; $i++) {
                     $patternTokenPositions[$pos++] = Token::lookup($name)->id;
                 }
             }
         }
+
         return $patternTokenPositions;
     }
 
@@ -65,12 +65,12 @@ class Pattern extends Model
         // Prepare sample words by token according to requirement
         $samples = [
             'title' => ['ok:Dr'],
-            'forename' =>['fun:Hughie', 'ok:Louis'],
+            'forename' => ['fun:Hughie', 'ok:Louis'],
             'initials' => ['ok:R.'],
             'prefix' => ['ok:Mc'],
             'surname' => ['fun:moist', 'fun:wipe', 'ok:with', 'ok:no', 'boring:additives'],
-            'suffix' =>['ok:-tastic'],
-            'honorific' =>['ok:OBE'],
+            'suffix' => ['ok:-tastic'],
+            'honorific' => ['ok:OBE'],
         ];
 
         // Build slot order from template tokens
@@ -79,10 +79,10 @@ class Pattern extends Model
         if (preg_match_all('/\{([a-z]+)(?::(\d+))?\}/i', $this->template, $matches, PREG_SET_ORDER)) {
             foreach ($matches as $m) {
                 $name = strtolower($m[1]);
-                $count = isset($m[2]) && (int)$m[2] > 0 ? (int)$m[2] : 1;
+                $count = isset($m[2]) && (int) $m[2] > 0 ? (int) $m[2] : 1;
                 for ($i = 0; $i < $count; $i++) {
-                    [$type, $word] = explode(":", $samples[$name][$i]);
-                    $slots[$slotIx++] = new WordDto( $name, $word, $type);
+                    [$type, $word] = explode(':', $samples[$name][$i]);
+                    $slots[$slotIx++] = new WordDto($name, $word, $type);
                 }
             }
         }

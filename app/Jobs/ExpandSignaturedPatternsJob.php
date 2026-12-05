@@ -5,12 +5,12 @@ namespace App\Jobs;
 use App\Models\TargetPattern;
 use App\Services\TargetSearch;
 use App\Support\Metrics;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class ExpandSignaturedPatternsJob implements ShouldQueue
@@ -27,13 +27,11 @@ class ExpandSignaturedPatternsJob implements ShouldQueue
      */
     public int $tries = 3;
 
-
-    public function __construct(public int $targetNamePatternId)
-    {
-    }
+    public function __construct(public int $targetNamePatternId) {}
 
     /**
      * Backoff (in seconds) between retries.
+     *
      * @return int|array<int,int>
      */
     public function backoff(): int|array
@@ -43,11 +41,12 @@ class ExpandSignaturedPatternsJob implements ShouldQueue
 
     /**
      * Tags for Horizon/queue monitoring.
+     *
      * @return array<int,string>
      */
     public function tags(): array
     {
-        return ['expand-signatured-patterns', 'target-pattern:' . $this->targetNamePatternId];
+        return ['expand-signatured-patterns', 'target-pattern:'.$this->targetNamePatternId];
     }
 
     /**
@@ -58,7 +57,8 @@ class ExpandSignaturedPatternsJob implements ShouldQueue
         $tp = TargetPattern::find($this->targetNamePatternId);
         if ($tp) {
             $target = $tp->target?->name ?? 'unknown-target';
-            $template = (string)($tp->pattern->template ?? '');
+            $template = (string) ($tp->pattern->template ?? '');
+
             return sprintf(
                 'ExpandSignatured [TP:%d "%s" for "%s"]',
                 $tp->id,
@@ -66,6 +66,7 @@ class ExpandSignaturedPatternsJob implements ShouldQueue
                 $target
             );
         }
+
         return 'ExpandSignatured [TP:'.$this->targetNamePatternId.']';
     }
 
@@ -102,5 +103,4 @@ class ExpandSignaturedPatternsJob implements ShouldQueue
             throw $e;
         }
     }
-
 }

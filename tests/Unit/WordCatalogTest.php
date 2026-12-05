@@ -129,7 +129,7 @@ class WordCatalogTest extends TestCase
         $fun = $catalog->add('forename', 'adam', 'fun');
         $catalog->add('surname', 'ray', 'ok');
 
-        $snapshot = $catalog->list(new WordCatalogQuery());
+        $snapshot = $catalog->list(new WordCatalogQuery);
 
         $this->assertTrue($snapshot->hasUncommitted);
         $this->assertSame(['forename', 'surname'], $snapshot->tokenOptions);

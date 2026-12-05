@@ -34,6 +34,7 @@ class TargetAddWordTest extends TestCase
     {
         $dto = SignatureDto::fromWord($signature);
         $sig = Signature::firstOrCreate(['signature' => $dto->signature], $dto->defaults);
+
         return Target::create([
             'name' => $name,
             'signature_id' => $sig->id,
@@ -57,6 +58,7 @@ class TargetAddWordTest extends TestCase
             'has_suffix' => false,
             'has_honorific' => false,
         ]);
+
         return TargetPattern::create([
             'target_id' => $target->id,
             'pattern_id' => $p->id,
@@ -65,7 +67,7 @@ class TargetAddWordTest extends TestCase
         ]);
     }
 
-    public function test_addWord_happy_path_creates_links_enqueues_and_returns_payload(): void
+    public function test_add_word_happy_path_creates_links_enqueues_and_returns_payload(): void
     {
         Config::set('search.queue', 'test');
         Bus::fake();
@@ -94,7 +96,7 @@ class TargetAddWordTest extends TestCase
         Bus::assertDispatchedTimes(FillPatternSignaturesJob::class, 1);
     }
 
-    public function test_addWord_invalid_list_type_returns_422(): void
+    public function test_add_word_invalid_list_type_returns_422(): void
     {
         $target = $this->makeTarget('Jane', 'aejn');
         $res = $this->postJson(route('targets.add-word', $target), [
@@ -106,8 +108,7 @@ class TargetAddWordTest extends TestCase
         $this->assertFalse($res->json('ok'));
     }
 
-
-    public function test_addWord_idempotent_linking_no_duplicates(): void
+    public function test_add_word_idempotent_linking_no_duplicates(): void
     {
         Config::set('search.queue', 'test'); // isolate queue behavior
         Config::set('search.enable_match_cache', false); // avoid cache-induced flakiness
@@ -115,7 +116,7 @@ class TargetAddWordTest extends TestCase
 
         $target = $this->makeTarget('Jane', 'aejn');
 
-        $payload = [ 'token_type' => 'forename', 'word' => 'jane', 'list_type' => 'ok' ];
+        $payload = ['token_type' => 'forename', 'word' => 'jane', 'list_type' => 'ok'];
         $res1 = $this->postJson(route('targets.add-word', $target), $payload);
         $res1->assertStatus(200);
         $this->assertTrue(($res1->json('ok') ?? false), 'first call should return ok=true');
@@ -128,7 +129,7 @@ class TargetAddWordTest extends TestCase
         $this->assertSame(1, $count, 'should only have one pivot row for the match');
     }
 
-    public function test_addWord_idempotent_no_duplicate_and_enqueues(): void
+    public function test_add_word_idempotent_no_duplicate_and_enqueues(): void
     {
         Config::set('search.queue', 'test');
         Bus::fake();

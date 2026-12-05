@@ -12,6 +12,5 @@ final readonly class WordCatalogQuery
         public bool $hasAnagrams = false,
         public int $perPage = 25,
         public int $page = 1,
-    ) {
-    }
+    ) {}
 }

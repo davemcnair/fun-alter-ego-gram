@@ -11,10 +11,10 @@ use Illuminate\Support\Facades\Artisan;
 class RebuildEnvCommand extends Command
 {
     protected $signature = 'app:rebuild-env '
-        . '{--no-seed : Skip database seeders} '
-        . '{--with-replays : Run replay routines after seeding} '
-        . '{--only-replays : Only run replay routines (no migrate/seed)} '
-        . '{--force : Force run even in production environments}';
+        .'{--no-seed : Skip database seeders} '
+        .'{--with-replays : Run replay routines after seeding} '
+        .'{--only-replays : Only run replay routines (no migrate/seed)} '
+        .'{--force : Force run even in production environments}';
 
     public function handle(): int
     {
@@ -25,13 +25,14 @@ class RebuildEnvCommand extends Command
 
         // Safety guard for production/CI
         $isProduction = App::environment('production') || (config('app.env') === 'production');
-        if ($isProduction && !$force) {
+        if ($isProduction && ! $force) {
             $this->error('Refusing to run in production without --force.');
+
             return self::FAILURE;
         }
 
         // If not only-replays, perform destructive rebuild steps
-        if (!$onlyReplays) {
+        if (! $onlyReplays) {
             $this->info('Clearing caches...');
             if ($this->callAndReport('cache:clear') !== 0) {
                 return self::FAILURE;
@@ -45,7 +46,7 @@ class RebuildEnvCommand extends Command
                 return self::FAILURE;
             }
 
-            if (!$noSeed) {
+            if (! $noSeed) {
                 $this->info('Seeding database (db:seed)...');
                 if ($this->callAndReport('db:seed', ['--force' => true]) !== 0) {
                     return self::FAILURE;
@@ -69,6 +70,7 @@ class RebuildEnvCommand extends Command
         }
 
         $this->info('Environment rebuild completed successfully.');
+
         return self::SUCCESS;
     }
 
@@ -77,7 +79,7 @@ class RebuildEnvCommand extends Command
      */
     protected function callAndReport(string $command, array $parameters = []): int
     {
-        $this->line(sprintf('> php artisan %s%s', $command, $parameters ? ' ' . $this->formatParamsForEcho($parameters) : ''));
+        $this->line(sprintf('> php artisan %s%s', $command, $parameters ? ' '.$this->formatParamsForEcho($parameters) : ''));
         $code = Artisan::call($command, $parameters);
         $output = trim(Artisan::output());
         if ($output !== '') {
@@ -86,6 +88,7 @@ class RebuildEnvCommand extends Command
         if ($code !== 0) {
             $this->error(sprintf('Command "%s" failed with exit code %d.', $command, $code));
         }
+
         return (int) $code;
     }
 
@@ -94,11 +97,13 @@ class RebuildEnvCommand extends Command
      */
     protected function maybeCallReplay(string $command): int
     {
-        if (!Artisan::has($command)) {
+        if (! Artisan::has($command)) {
             $this->line(sprintf('Replay "%s" not registered; skipping.', $command));
+
             return 0;
         }
         $this->line(sprintf('Executing replay: %s', $command));
+
         return $this->callAndReport($command);
     }
 
@@ -107,11 +112,14 @@ class RebuildEnvCommand extends Command
         $parts = [];
         foreach ($params as $k => $v) {
             if (is_bool($v)) {
-                if ($v) $parts[] = $k; // e.g., --force
+                if ($v) {
+                    $parts[] = $k;
+                } // e.g., --force
             } else {
-                $parts[] = $k . '=' . (string) $v;
+                $parts[] = $k.'='.(string) $v;
             }
         }
+
         return implode(' ', $parts);
     }
 }

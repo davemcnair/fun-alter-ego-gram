@@ -4,12 +4,12 @@ namespace App\Jobs;
 
 use App\Models\TargetPattern;
 use App\Services\TargetSearch;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class FillPatternSignaturesJob implements ShouldQueue
@@ -26,13 +26,11 @@ class FillPatternSignaturesJob implements ShouldQueue
      */
     public int $tries = 3;
 
-
-    public function __construct(public int $targetPatternId)
-    {
-    }
+    public function __construct(public int $targetPatternId) {}
 
     /**
      * Backoff (in seconds) between retries.
+     *
      * @return int|array<int,int>
      */
     public function backoff(): int|array
@@ -42,6 +40,7 @@ class FillPatternSignaturesJob implements ShouldQueue
 
     /**
      * Tags for Horizon/queue monitoring.
+     *
      * @return array<int,string>
      */
     public function tags(): array
@@ -58,7 +57,8 @@ class FillPatternSignaturesJob implements ShouldQueue
             $tp = TargetPattern::find($this->targetPatternId);
             if ($tp) {
                 $target = $tp->target?->name ?? 'unknown-target';
-                $template = (string)($tp->pattern->template ?? '');
+                $template = (string) ($tp->pattern->template ?? '');
+
                 return sprintf(
                     'FillPatternSignatures [TP:%d "%s" for "%s"]',
                     $tp->id,
@@ -69,6 +69,7 @@ class FillPatternSignaturesJob implements ShouldQueue
         } catch (Throwable $e) {
             // ignore and fall back
         }
+
         return 'FillPatternSignatures [TP:'.$this->targetPatternId.']';
     }
 
@@ -87,5 +88,4 @@ class FillPatternSignaturesJob implements ShouldQueue
             throw $e;
         }
     }
-
 }

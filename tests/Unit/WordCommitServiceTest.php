@@ -6,19 +6,17 @@ use App\Models\Token;
 use App\Models\TokenSignatureWord;
 use App\Services\WordCatalog;
 use App\Services\WordCommitService;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
-use Carbon\Carbon;
 
 class WordCommitServiceTest extends TestCase
 {
     use RefreshDatabase;
 
     private string $resourcesBase;
+
     private string $backupBase;
 
     protected function setUp(): void
@@ -76,13 +74,13 @@ class WordCommitServiceTest extends TestCase
         $this->assertNull($w3->committed_at);
 
         // Pre-seed existing files with content to verify merge & sorting
-        $forenameDir = $this->resourcesBase . '/forename';
-        $surnameDir = $this->resourcesBase . '/surname';
+        $forenameDir = $this->resourcesBase.'/forename';
+        $surnameDir = $this->resourcesBase.'/surname';
         File::ensureDirectoryExists($forenameDir);
         File::ensureDirectoryExists($surnameDir);
-        File::put($forenameDir . '/ok.txt', "bob\nzoe\n");
-        File::put($forenameDir . '/fun.txt', "amy\n");
-        File::put($surnameDir . '/boring.txt', "adamson\n");
+        File::put($forenameDir.'/ok.txt', "bob\nzoe\n");
+        File::put($forenameDir.'/fun.txt', "amy\n");
+        File::put($surnameDir.'/boring.txt', "adamson\n");
 
         // Act
         /** @var WordCommitService $svc */
@@ -102,21 +100,21 @@ class WordCommitServiceTest extends TestCase
         $this->assertSame(3, TokenSignatureWord::whereNotNull('committed_at')->count());
 
         // Assert: backup zip exists and changelog has entries
-        $backupZip = $this->backupBase . '/' . $result['backup'];
+        $backupZip = $this->backupBase.'/'.$result['backup'];
         $this->assertFileExists($backupZip);
         $this->assertFileIsReadable($backupZip);
-        $changelogPath = $this->backupBase . '/changelog.txt';
+        $changelogPath = $this->backupBase.'/changelog.txt';
         $this->assertFileExists($changelogPath);
         $changelog = file_get_contents($changelogPath);
-        $this->assertStringContainsString('backup=' . $result['backup'], $changelog);
+        $this->assertStringContainsString('backup='.$result['backup'], $changelog);
         $this->assertStringContainsString('changes=3', $changelog);
         $this->assertStringContainsString('add: token=forename', $changelog);
         $this->assertStringContainsString('add: token=surname', $changelog);
 
         // Assert: files merged, normalized, unique and sorted (case-insensitive)
-        $okFile = $forenameDir . '/ok.txt';
-        $funFile = $forenameDir . '/fun.txt';
-        $boringFile = $surnameDir . '/boring.txt';
+        $okFile = $forenameDir.'/ok.txt';
+        $funFile = $forenameDir.'/fun.txt';
+        $boringFile = $surnameDir.'/boring.txt';
         $this->assertFileExists($okFile);
         $this->assertFileExists($funFile);
         $this->assertFileExists($boringFile);
@@ -126,8 +124,8 @@ class WordCommitServiceTest extends TestCase
         $boringLines = array_filter(array_map('trim', file($boringFile)));
 
         // letterString lowercases and keeps a-z after transliteration
-        $this->assertEquals(['alice','bob','zoe'], array_values($okLines));
-        $this->assertEquals(['amy','lacie'], array_values($funLines));
-        $this->assertEquals(['adamson','brown'], array_values($boringLines));
+        $this->assertEquals(['alice', 'bob', 'zoe'], array_values($okLines));
+        $this->assertEquals(['amy', 'lacie'], array_values($funLines));
+        $this->assertEquals(['adamson', 'brown'], array_values($boringLines));
     }
 }

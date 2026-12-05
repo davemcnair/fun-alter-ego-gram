@@ -9,12 +9,12 @@ use Illuminate\Support\Facades\File;
 
 class TokensFromResourcesSeeder extends Seeder
 {
-
     public function run(): void
     {
         $basePath = resource_path('token_words');
-        if (!File::exists($basePath)) {
-            $this->command?->warn('token_words directory not found at ' . $basePath . '; skipping TokensFromResourcesSeeder');
+        if (! File::exists($basePath)) {
+            $this->command?->warn('token_words directory not found at '.$basePath.'; skipping TokensFromResourcesSeeder');
+
             return;
         }
 
@@ -28,19 +28,19 @@ class TokensFromResourcesSeeder extends Seeder
             'initials' => 7,
         ];
 
-        $dirs = array_values(array_filter(File::directories($basePath), fn($p) => File::isDirectory($p)));
+        $dirs = array_values(array_filter(File::directories($basePath), fn ($p) => File::isDirectory($p)));
         $summary = [];
 
         foreach ($dirs as $dir) {
             $name = basename($dir);
             $prio = $prioMap[$name] ?? 999;
 
-            $okFile = $dir . DIRECTORY_SEPARATOR . 'ok.txt';
-            $funFile = $dir . DIRECTORY_SEPARATOR . 'fun.txt';
-            $boringFile = $dir . DIRECTORY_SEPARATOR . 'boring.txt';
+            $okFile = $dir.DIRECTORY_SEPARATOR.'ok.txt';
+            $funFile = $dir.DIRECTORY_SEPARATOR.'fun.txt';
+            $boringFile = $dir.DIRECTORY_SEPARATOR.'boring.txt';
 
             $readLines = function (string $filePath): array {
-                if (!File::exists($filePath)) {
+                if (! File::exists($filePath)) {
                     return [];
                 }
                 $content = File::get($filePath);
@@ -51,6 +51,7 @@ class TokensFromResourcesSeeder extends Seeder
                         $lines[] = $line;
                     }
                 }
+
                 return $lines;
             };
 
@@ -107,7 +108,7 @@ class TokensFromResourcesSeeder extends Seeder
                     $s['name'], $s['prio'], $s['minLen'], $s['hasFun'] ? 'Y' : 'N', $s['hasBoring'] ? 'Y' : 'N', $s['maxMultiples']
                 ));
             }
-            $this->command->info('Seeded ' . count($summary) . ' tokens from resources/token_words.');
+            $this->command->info('Seeded '.count($summary).' tokens from resources/token_words.');
         }
     }
 }

@@ -15,10 +15,12 @@ class RebuildEnvCommandTest extends TestCase
         $command = app(RebuildEnvCommand::class);
         $command->setLaravel($this->app);
         $input = new ArrayInput($options);
-        $output = new BufferedOutput();
+        $output = new BufferedOutput;
         $exit = $command->run($input, $output);
+
         return [$exit, $output->fetch()];
     }
+
     public function test_refuses_in_production_without_force(): void
     {
         config(['app.env' => 'production']);

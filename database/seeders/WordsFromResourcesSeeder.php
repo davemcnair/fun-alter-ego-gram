@@ -15,7 +15,7 @@ class WordsFromResourcesSeeder extends Seeder
         //   <token_type>/
         //     ok.txt | fun.txt | boring.txt (plain text, one word per line)
         $base = resource_path('token_words');
-        $this->command?->info('Seeding words from: ' . $base);
+        $this->command?->info('Seeding words from: '.$base);
         Artisan::call('words:import', ['base' => $base]);
         // Stream output to seeder console if available
         $this->command?->getOutput()->writeln(Artisan::output());

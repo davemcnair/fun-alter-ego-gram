@@ -17,7 +17,7 @@ class PhraseDto extends Data
     ) {}
 
     /**
-     * @param list<WordDto> $words ordered slot words
+     * @param  list<WordDto>  $words  ordered slot words
      */
     public static function fromWords(array $words): self
     {
@@ -34,6 +34,7 @@ class PhraseDto extends Data
                     $i++;
                 }
                 $parts[] = implode('-', $run);
+
                 continue;
             }
 
@@ -47,9 +48,11 @@ class PhraseDto extends Data
                         $i++;
                     }
                     $parts[] = $prefix.implode('-', $run);
+
                     continue;
                 }
                 $parts[] = $prefix;
+
                 continue;
             }
 
@@ -82,6 +85,7 @@ class PhraseDto extends Data
                 $out .= ($prev === "'" || $prev === '-') ? strtoupper($ch) : $ch;
             }
         }
+
         return $out;
     }
 }

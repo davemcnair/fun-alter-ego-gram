@@ -18,13 +18,13 @@ class WordMatchService
         return TokenSignature::query()
             ->whereHas('signature', function ($qs) use ($targetSignature) {
                 $qs->where('length', '<=', (int) $targetSignature->length);
-                foreach (range('a','z') as $ch) {
-                    $n = (int) ($targetSignature->{$ch . '_count'} ?? 0);
+                foreach (range('a', 'z') as $ch) {
+                    $n = (int) ($targetSignature->{$ch.'_count'} ?? 0);
                     // Keep exact 0 equality for previous behavior; otherwise allow <= n
                     if ($n > 0) {
-                        $qs->where($ch . '_count', '<=', $n);
+                        $qs->where($ch.'_count', '<=', $n);
                     } else {
-                        $qs->where($ch . '_count', '=', 0);
+                        $qs->where($ch.'_count', '=', 0);
                     }
                 }
             })
@@ -40,9 +40,9 @@ class WordMatchService
             ->whereHas('signature', function ($q) use ($signature) {
                 $q->where('length', '>=', (int) ($signature->length ?? 0));
                 foreach (range('a', 'z') as $ch) {
-                    $n = (int) ($signature->{$ch . '_count'} ?? 0);
+                    $n = (int) ($signature->{$ch.'_count'} ?? 0);
                     if ($n > 0) {
-                        $q->where($ch . '_count', '>=', $n);
+                        $q->where($ch.'_count', '>=', $n);
                     }
                 }
             });
@@ -63,14 +63,14 @@ class WordMatchService
             ->select([
                 'ts.token_id',
                 't.min_length as stored_min',
-                DB::raw('MIN(s.length) as matched_min')
+                DB::raw('MIN(s.length) as matched_min'),
             ])
             ->groupBy('ts.token_id', 't.min_length')
             ->get();
 
         $storedSignatureBasedMins = [];
         $matchingSignatureBasedMins = [];
-        
+
         foreach ($results as $row) {
             $token_id = (int) $row->token_id;
             $storedSignatureBasedMins[$token_id] = (int) $row->stored_min;

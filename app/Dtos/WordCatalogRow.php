@@ -5,7 +5,7 @@ namespace App\Dtos;
 final readonly class WordCatalogRow
 {
     /**
-     * @param list<array{id: int, word: string}> $anagrams
+     * @param  list<array{id: int, word: string}>  $anagrams
      */
     public function __construct(
         public int $id,
@@ -15,6 +15,5 @@ final readonly class WordCatalogRow
         public bool $deferred,
         public bool $uncommitted,
         public array $anagrams,
-    ) {
-    }
+    ) {}
 }

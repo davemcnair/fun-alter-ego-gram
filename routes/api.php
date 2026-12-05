@@ -1,14 +1,14 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\TargetController;
 use App\Http\Controllers\PatternController;
-use App\Http\Controllers\WordController;
 use App\Http\Controllers\SystemController;
+use App\Http\Controllers\TargetController;
+use App\Http\Controllers\WordController;
+use Illuminate\Support\Facades\Route;
 
 // Targets API (JSON only; no Blade views)
-//Route::get('/targets', [TargetController::class, 'apiIndex'])->name('api.targets.index');
-//Route::post('/targets', [TargetController::class, 'apiStore'])->name('api.targets.store');
+// Route::get('/targets', [TargetController::class, 'apiIndex'])->name('api.targets.index');
+// Route::post('/targets', [TargetController::class, 'apiStore'])->name('api.targets.store');
 Route::get('/targets/{target}', [TargetController::class, 'apiShow'])->name('api.targets.show');
 Route::delete('/targets/{target}', [TargetController::class, 'apiDestroy'])->name('api.targets.destroy');
 Route::post('/targets/bulk-destroy', [TargetController::class, 'apiBulkDestroy'])->name('api.targets.bulk-destroy');

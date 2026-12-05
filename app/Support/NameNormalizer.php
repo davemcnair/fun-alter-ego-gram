@@ -20,7 +20,7 @@ class NameNormalizer
         }
 
         $ascii = self::asciiFold($s);
-        $ascii = str_replace(["'", "’", "`", "´"], '', $ascii);
+        $ascii = str_replace(["'", '’', '`', '´'], '', $ascii);
         $ascii = preg_replace('/[^a-z0-9]+/i', ' ', $ascii) ?? '';
         $ascii = trim(preg_replace('/\s+/', ' ', $ascii) ?? '');
         if ($ascii !== '' && ! str_contains($ascii, ' ')) {
@@ -28,6 +28,7 @@ class NameNormalizer
                 $ascii = trim($m[1].' '.$m[2]);
             }
         }
+
         return $ascii;
     }
 
@@ -77,6 +78,7 @@ class NameNormalizer
         $s = preg_replace_callback('/([\'\'’])(\p{L})/u', function (array $m) {
             return $m[1].mb_strtoupper($m[2], 'UTF-8');
         }, $s) ?? $s;
+
         return $s;
     }
 
@@ -86,6 +88,7 @@ class NameNormalizer
         if ($ascii === false) {
             $ascii = $s;
         }
+
         return strtolower($ascii);
     }
 }

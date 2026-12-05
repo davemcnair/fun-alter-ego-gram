@@ -12,18 +12,21 @@ class PatternsFromResourcesSeeder extends Seeder
     public function run(): void
     {
         $path = resource_path('patterns/patterns.json');
-        if (!file_exists($path)) {
+        if (! file_exists($path)) {
             $this->command?->warn('patterns.json not found in resources/patterns; skipping PatternsFromResourcesSeeder');
+
             return;
         }
         $json = file_get_contents($path);
         if ($json === false) {
-            $this->command?->error('Failed to read ' . $path);
+            $this->command?->error('Failed to read '.$path);
+
             return;
         }
         $rows = json_decode($json, true);
-        if (!is_array($rows)) {
-            $this->command?->error('Invalid JSON in ' . $path);
+        if (! is_array($rows)) {
+            $this->command?->error('Invalid JSON in '.$path);
+
             return;
         }
         $includeType = Schema::hasColumn('patterns', 'pattern_type');
@@ -33,22 +36,24 @@ class PatternsFromResourcesSeeder extends Seeder
             $rank = 1;
             $seenTemplates = [];
             foreach ($rows as $row) {
-                if (!is_array($row) || !isset($row['template'])) continue;
+                if (! is_array($row) || ! isset($row['template'])) {
+                    continue;
+                }
                 $tpl = (string) $row['template'];
                 $data = [
                     'template' => $tpl,
-                    'popularity_rank' => isset($row['popularity_rank']) ? (int)$row['popularity_rank'] : $rank,
-                    'min_total_length' => (int)($row['min_total_length'] ?? 0),
-                    'forename_count' => (int)($row['forename_count'] ?? 0),
-                    'surname_count' => (int)($row['surname_count'] ?? 0),
-                    'has_title' => (bool)($row['has_title'] ?? false),
-                    'has_initials' => (bool)($row['has_initials'] ?? false),
-                    'has_prefix' => (bool)($row['has_prefix'] ?? false),
-                    'has_suffix' => (bool)($row['has_suffix'] ?? false),
-                    'has_honorific' => (bool)($row['has_honorific'] ?? false),
+                    'popularity_rank' => isset($row['popularity_rank']) ? (int) $row['popularity_rank'] : $rank,
+                    'min_total_length' => (int) ($row['min_total_length'] ?? 0),
+                    'forename_count' => (int) ($row['forename_count'] ?? 0),
+                    'surname_count' => (int) ($row['surname_count'] ?? 0),
+                    'has_title' => (bool) ($row['has_title'] ?? false),
+                    'has_initials' => (bool) ($row['has_initials'] ?? false),
+                    'has_prefix' => (bool) ($row['has_prefix'] ?? false),
+                    'has_suffix' => (bool) ($row['has_suffix'] ?? false),
+                    'has_honorific' => (bool) ($row['has_honorific'] ?? false),
                 ];
                 if ($includeType) {
-                    $data['pattern_type'] = (string)($row['pattern_type'] ?? 'exotic');
+                    $data['pattern_type'] = (string) ($row['pattern_type'] ?? 'exotic');
                 }
                 Pattern::updateOrCreate(['template' => $tpl], $data);
                 $seenTemplates[] = $tpl;

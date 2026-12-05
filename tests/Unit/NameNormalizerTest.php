@@ -22,10 +22,10 @@ class NameNormalizerTest extends TestCase
 
     public function test_punctuation_signature_and_display(): void
     {
-        $input = "O’Connor-Smith"; // curly apostrophe
+        $input = 'O’Connor-Smith'; // curly apostrophe
         $this->assertSame('oconnor smith', NameNormalizer::canonicalKey($input));
         $this->assertSame('chimnnooorst', NameNormalizer::anagramSignature($input)->signature);
-        $this->assertSame("O’Connor-Smith", NameNormalizer::displayName($input));
+        $this->assertSame('O’Connor-Smith', NameNormalizer::displayName($input));
     }
 
     public function test_letter_string_and_signature_drop_digits_and_sort(): void

@@ -2,18 +2,22 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Token extends Model
 {
-
     public const TOKEN_NAME_TITLE = 'title';
+
     public const TOKEN_NAME_FORENAME = 'forename';
+
     public const TOKEN_NAME_INITIALS = 'initials';
+
     public const TOKEN_NAME_PREFIX = 'prefix';
+
     public const TOKEN_NAME_SURNAME = 'surname';
+
     public const TOKEN_NAME_SUFFIX = 'suffix';
+
     public const TOKEN_NAME_HONORIFIC = 'honorific';
 
     public const NAMES = [

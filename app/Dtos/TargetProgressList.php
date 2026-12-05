@@ -7,10 +7,9 @@ use Illuminate\Pagination\LengthAwarePaginator;
 final readonly class TargetProgressList
 {
     /**
-     * @param LengthAwarePaginator<int, TargetProgressRow> $items
+     * @param  LengthAwarePaginator<int, TargetProgressRow>  $items
      */
     public function __construct(
         public LengthAwarePaginator $items,
-    ) {
-    }
+    ) {}
 }

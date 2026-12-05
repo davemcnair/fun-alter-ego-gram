@@ -1,0 +1,3 @@
+# Bulk formatting commits for git blame to skip (git config blame.ignoreRevsFile .git-blame-ignore-revs)
+# Pint whole-codebase format
+d530ad62bcb4ea942e592d2897696b5c6cf5a20b

@@ -182,6 +182,22 @@ class TargetController extends Controller
         return response()->json(['ok' => true, 'pattern' => $payload]);
     }
 
+    /**
+     * "Fill with new words" on the Targets list: resume Target search so Token
+     * words matched since the last run get filled, then mark those matches seen.
+     */
+    public function fillNewMatches(Target $target, TargetSearch $targetSearch): JsonResponse
+    {
+        $target = $targetSearch->resume($target);
+        $target->matches_seen_at = now();
+        $target->save();
+
+        return response()->json([
+            'ok' => true,
+            'status' => $target->status->name,
+        ]);
+    }
+
     public function markMatchesSeen(Target $target)
     {
         try {

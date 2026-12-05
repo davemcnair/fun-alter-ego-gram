@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/targets/{target}', [TargetController::class, 'apiShow'])->name('api.targets.show');
 Route::delete('/targets/{target}', [TargetController::class, 'apiDestroy'])->name('api.targets.destroy');
 Route::post('/targets/bulk-destroy', [TargetController::class, 'apiBulkDestroy'])->name('api.targets.bulk-destroy');
-Route::post('/targets/{target}/process-new-matches', [TargetController::class, 'reprocess'])->name('api.targets.process-new-matches');
+Route::post('/targets/{target}/process-new-matches', [TargetController::class, 'fillNewMatches'])->name('api.targets.process-new-matches');
 Route::post('/targets/{target}/mark-matches-seen', [TargetController::class, 'markMatchesSeen'])->name('api.targets.mark-matches-seen');
 Route::post('/targets/{target}/add-word', [TargetController::class, 'addWord'])->name('targets.add-word');
 Route::post('/targets/{target}/star', [TargetController::class, 'star'])->name('api.targets.star');

@@ -6,20 +6,15 @@ use App\Http\Controllers\TargetController;
 use App\Http\Controllers\WordController;
 use Illuminate\Support\Facades\Route;
 
-// Targets API (JSON only; no Blade views)
-// Route::get('/targets', [TargetController::class, 'apiIndex'])->name('api.targets.index');
-// Route::post('/targets', [TargetController::class, 'apiStore'])->name('api.targets.store');
+// Targets API
 Route::get('/targets/{target}', [TargetController::class, 'apiShow'])->name('api.targets.show');
 Route::delete('/targets/{target}', [TargetController::class, 'apiDestroy'])->name('api.targets.destroy');
 Route::post('/targets/bulk-destroy', [TargetController::class, 'apiBulkDestroy'])->name('api.targets.bulk-destroy');
-Route::get('/targets/{target}/new-matches', [TargetController::class, 'newMatches'])->name('api.targets.new-matches');
 Route::post('/targets/{target}/process-new-matches', [TargetController::class, 'reprocess'])->name('api.targets.process-new-matches');
 Route::post('/targets/{target}/mark-matches-seen', [TargetController::class, 'markMatchesSeen'])->name('api.targets.mark-matches-seen');
-Route::get('/targets/{target}/progress', [TargetController::class, 'progress'])->name('api.targets.progress');
 Route::post('/targets/{target}/add-word', [TargetController::class, 'addWord'])->name('targets.add-word');
 Route::post('/targets/{target}/star', [TargetController::class, 'star'])->name('api.targets.star');
 Route::post('/targets/{target}/unstar', [TargetController::class, 'unstar'])->name('api.targets.unstar');
-Route::post('/targets/{target}/rephrase', [TargetController::class, 'rephrase'])->name('api.targets.rephrase');
 
 // Target Patterns API
 Route::post('/target-patterns/{pattern}/search', [TargetController::class, 'searchTargetPattern'])->name('api.target-patterns.search');

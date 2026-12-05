@@ -22,13 +22,6 @@ class PatternController extends Controller
         ]);
     }
 
-    public function create()
-    {
-        $pattern = new Pattern;
-
-        return view('patterns.create', compact('pattern'));
-    }
-
     public function store(Request $request, PatternCatalog $catalog)
     {
         $data = $this->validateData($request);

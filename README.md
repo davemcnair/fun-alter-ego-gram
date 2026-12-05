@@ -64,7 +64,7 @@ first takes a zip backup of that folder.
 
 | Command | Purpose |
 | --- | --- |
-| `php artisan app:rebuild-env` | Fresh DB + seed (`--no-seed`, `--with-replays`) |
+| `php artisan app:rebuild-env` | Fresh DB + seed (`--no-seed`) |
 | `php artisan patterns:generate --dry-run` | Regenerate the Pattern catalog |
 | `php artisan patterns:list --like=surname` | Browse stored Patterns |
 | `php artisan words:import <dir>` | Import plain-text token word lists |

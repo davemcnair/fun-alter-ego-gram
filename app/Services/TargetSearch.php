@@ -7,6 +7,8 @@ use App\Enums\TargetStatus;
 use App\Jobs\FillPatternSignaturesJob;
 use App\Models\Pattern;
 use App\Models\Target;
+use App\Models\TargetPattern;
+use App\Models\TargetSignaturedPattern;
 use App\Models\TargetTokenSignature;
 use App\Models\Token;
 use App\Models\TokenSignatureWord;
@@ -151,6 +153,7 @@ final class TargetSearch
             $this->attachMatchingSignaturesAndPatterns($target, $matchingSignatures);
             $target->status = TargetStatus::processing;
             $target->save();
+            $this->releaseAbandonedPatterns($target);
             $this->dispatchPendingFills($target);
         } finally {
             if ($originalTimeLimit !== false) {
@@ -208,6 +211,41 @@ final class TargetSearch
         $rows = $bulk->map(fn ($data) => $data + ['created_at' => $now, 'updated_at' => $now]);
         DB::table('target_patterns')->insertOrIgnore($rows->toArray());
         Metrics::counter('target_patterns_inserted', $filteredCount, ['target_id' => $target->id]);
+    }
+
+    /**
+     * Put TargetPatterns whose fill or expand run was killed (still "processing" long after
+     * any job could still be running) back to pending, so dispatchPendingFills retries them.
+     * Their partial signatured patterns are deleted first (AlterEgos cascade), because
+     * filling again on top of them would insert duplicates. Stars are unaffected: they are
+     * read by phrase across the Target, and only filled Patterns' AlterEgos can be starred.
+     */
+    private function releaseAbandonedPatterns(Target $target): void
+    {
+        $cutoff = now()->subMinutes((int) config('search.stale_processing_minutes', 10));
+        $abandonedIds = $target->patterns()
+            ->where('status', TargetPatternStatus::PROCESSING)
+            ->where('updated_at', '<', $cutoff)
+            ->pluck('id');
+
+        if ($abandonedIds->isEmpty()) {
+            return;
+        }
+
+        DB::transaction(function () use ($abandonedIds) {
+            TargetSignaturedPattern::whereIn('target_pattern_id', $abandonedIds)->delete();
+            TargetPattern::whereIn('id', $abandonedIds)->update([
+                'status' => TargetPatternStatus::PENDING,
+                'started_at' => null,
+                'finished_at' => null,
+                'elapsed_ms' => null,
+            ]);
+        });
+
+        Log::warning('target_patterns.released_abandoned', [
+            'target_id' => $target->id,
+            'target_pattern_ids' => $abandonedIds->all(),
+        ]);
     }
 
     private function dispatchPendingFills(Target $target): void

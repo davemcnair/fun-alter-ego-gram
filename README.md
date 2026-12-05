@@ -23,6 +23,7 @@ PHPUnit 11. It runs locally under [Laravel Herd](https://herd.laravel.com).
 ```powershell
 composer install
 npm install
+npm run build
 copy .env.example .env
 php artisan key:generate
 php artisan app:rebuild-env
@@ -35,6 +36,10 @@ the local database.**
 
 With Herd, the site is served at `http://fun-alter-ego-gram.test`. Without Herd, run
 `composer dev`. It starts the server, a queue worker, log tailing and Vite together.
+
+The Target show page loads its JS (Alpine) and CSS through Vite. After changing
+anything in `resources/js` or `resources/css`, either run `npm run build` again, or
+keep `npm run dev` running for hot reload. `public/build` is git-ignored.
 
 ## Background search
 

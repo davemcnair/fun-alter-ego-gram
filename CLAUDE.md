@@ -42,8 +42,13 @@ them inline unless `config('search.queue')` is set.
 Routes: `routes/web.php` serves the Blade pages. `routes/api.php` holds the JSON actions
 the pages call (under `/api`).
 
-Views: `resources/views/targets/show.blade.php` is large (Alpine + inline JS).
-Section partials live in `resources/views/targets/show/`.
+Target show page: the markup is in `resources/views/targets/show.blade.php`, with
+section partials in `resources/views/targets/show/`. Its Alpine component is
+`resources/js/target-show.js` and its styles are `resources/css/target-show.css`, both
+bundled by Vite (Alpine comes from npm, not a CDN). The server passes initial data as
+one `Js::from($initial)` argument to `x-data="targetApp(...)"`. After editing JS or CSS,
+run `npm run build`. Tests call `withoutVite()`, so they don't need a build. Other
+pages still have inline `<style>`/`<script>` blocks.
 
 ## Data
 

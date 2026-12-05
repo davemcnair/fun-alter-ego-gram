@@ -390,6 +390,19 @@
         "pattern_type": "standard"
     },
     {
+        "template": "{surname:2}",
+        "popularity_rank": 31,
+        "min_total_length": 4,
+        "forename_count": 0,
+        "surname_count": 2,
+        "has_title": false,
+        "has_initials": false,
+        "has_prefix": false,
+        "has_suffix": false,
+        "has_honorific": false,
+        "pattern_type": "standard"
+    },
+    {
         "template": "{forename}{surname}{suffix}{honorific}",
         "popularity_rank": 31,
         "min_total_length": 7,

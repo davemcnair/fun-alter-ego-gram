@@ -204,6 +204,13 @@ final class PatternCatalog
                                     if ($fn >= 2 && $ini > 0) {
                                         continue;
                                     }
+                                    // A standalone double-barrelled surname ("Tuna-Niece") is a name on its own.
+                                    $standaloneDoubleSurname = $sn === 2 && $title + $fn + $ini + $pre + $suf + $hon === 0;
+                                    if ($standaloneDoubleSurname) {
+                                        $patterns[$buildTemplate(0, 0, 0, 0, 2, 0, 0)] = ['title' => 0, 'fn' => 0, 'ini' => 0, 'pre' => 0, 'sn' => 2, 'suf' => 0, 'hon' => 0];
+
+                                        continue;
+                                    }
                                     if ($sn > 0 && ($title === 0 && $fn === 0 && $ini === 0)) {
                                         continue;
                                     }

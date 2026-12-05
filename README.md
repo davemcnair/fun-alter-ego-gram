@@ -15,8 +15,8 @@ code, UI copy and commits.
 
 ## Stack
 
-Laravel 12 on PHP 8.4, SQLite, Blade views with Alpine.js, Tailwind 4 via Vite, and
-PHPUnit 11. It runs locally under [Laravel Herd](https://herd.laravel.com).
+Laravel 12 on PHP 8.4, SQLite, Blade views styled with plain CSS, Alpine.js bundled by
+Vite, and PHPUnit 11. It runs locally under [Laravel Herd](https://herd.laravel.com).
 
 ## Setup
 

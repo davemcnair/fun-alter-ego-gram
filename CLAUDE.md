@@ -66,7 +66,9 @@ pages still have inline `<style>`/`<script>` blocks.
 ## Conventions
 
 - Put domain logic in the service seams, not in controllers or Blade.
-- Add tests for new behaviour. Tests run on in-memory SQLite with `RefreshDatabase`.
+- Add tests for new behaviour. Anything that touches the database or HTTP goes in
+  `tests/Feature` (in-memory SQLite with `RefreshDatabase`). Only pure logic with no DB
+  or HTTP goes in `tests/Unit`; run it alone with `php artisan test --testsuite=Unit`.
 - Prefer idempotent writes (`upsert`/`firstOrCreate`) for bulk and repeatable operations.
 - Commit messages: one sentence saying what moved or changed and why, in domain terms
   (see `git log`).

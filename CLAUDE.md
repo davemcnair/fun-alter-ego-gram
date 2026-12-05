@@ -5,7 +5,7 @@ See [README.md](README.md) for setup and commands.
 
 ## Read first
 
-- **[CONTEXT.md](CONTEXT.md) is the domain glossary.** Use its terms (Target, Signature,
+- **[GLOSSARY.md](GLOSSARY.md) is the domain glossary.** Use its terms (Target, Signature,
   Remainder, Pin, Token, Pattern, AlterEgo, Target search, Target progress, Word
   catalog, Representative, Pattern catalog) in code, UI copy and commit messages, and
   respect its *Avoid* lists. If a new concept appears, add it there.

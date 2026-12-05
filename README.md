@@ -10,7 +10,7 @@ amusing alter egos that still read like names:
 It works by matching the name's letter **Signature** against curated word lists for
 each kind of name part (**Token**: title, forename, surname, prefix, suffix…), then
 filling name-shaped **Patterns** such as `{title}{forename}{surname:2}` to produce
-**AlterEgos**. The domain terms are defined in [CONTEXT.md](CONTEXT.md). Use them in
+**AlterEgos**. The domain terms are defined in [GLOSSARY.md](GLOSSARY.md). Use them in
 code, UI copy and commits.
 
 ## Stack
@@ -91,7 +91,7 @@ Pint-formatted. Most older files predate Pint, so format whichever files you tou
 
 ## Project docs
 
-- [CONTEXT.md](CONTEXT.md): domain glossary
+- [GLOSSARY.md](GLOSSARY.md): domain glossary
 - [CLAUDE.md](CLAUDE.md): orientation for AI coding assistants (useful for humans too)
 - [docs/brief.txt](docs/brief.txt): the original idea
 - `docs/archive/`: early specs and plans, kept for history. They no longer match the code.

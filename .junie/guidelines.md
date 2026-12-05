@@ -1,7 +1,7 @@
 # Project Guidelines
 
 Project-specific guidance lives in `CLAUDE.md` (architecture, commands, conventions)
-and `CONTEXT.md` (domain glossary). Read both before working. Setup is in `README.md`.
+and `GLOSSARY.md` (domain glossary). Read both before working. Setup is in `README.md`.
 
 The Laravel Boost guidelines below are generic framework guidance.
 

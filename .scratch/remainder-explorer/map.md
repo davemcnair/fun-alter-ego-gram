@@ -8,7 +8,7 @@ A handoff spec for Remainder explorer on Target show: a toggleable scratchpad th
 
 ## Notes
 
-Domain: Fun Alter-Ego-Gram. Consult `CONTEXT.md` every session. Skills: `/grilling`, `/domain-modeling`. Inventor desk is on Target show; remaining fog is post-ship polish.
+Domain: Fun Alter-Ego-Gram. Consult `GLOSSARY.md` every session. Skills: `/grilling`, `/domain-modeling`. Inventor desk is on Target show; remaining fog is post-ship polish.
 
 Working name: **Remainder explorer**. Standing preferences locked while charting:
 

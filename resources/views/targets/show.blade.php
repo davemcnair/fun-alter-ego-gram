@@ -14,6 +14,7 @@
         'matchedWordsCount' => $dto->matchedWordsCount,
     ];
 @endphp
+<!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">

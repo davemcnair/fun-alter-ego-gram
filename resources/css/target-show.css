@@ -325,6 +325,7 @@ nav a {
 }
 
 .form-input {
+    box-sizing: border-box; /* keep width: 100% inside its column in standards mode */
     width: 100%;
     padding: 8px;
     border: 1px solid #d1d5db;

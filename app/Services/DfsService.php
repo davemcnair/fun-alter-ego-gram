@@ -18,7 +18,8 @@ final class DfsService
      * @param array<int, array{
      *     targetTokenSignatures: array<int, TargetTokenSignature>,
      *     precomputedLetterCounts: array<int, array<string, int>>,
-     *     maxLetterCounts: array<string, int>
+     *     maxLetterCounts: array<string, int>,
+     *     idsByLetterCountsKey: array<string, int>
      * }> $availableTokenSignaturesByTokenId
      * @param  array<int,int>  $selectedTargetTokenSignatureIds  map: pos => sig
      */
@@ -49,6 +50,18 @@ final class DfsService
         $nextTokenTargetTokenSignatures = $availableTokenSignaturesByTokenId[$tokenId] ?? [];
         if (empty($nextTokenTargetTokenSignatures)) {
             return; // dead end
+        }
+
+        // Last slot: the leftover letters must be exactly one candidate's Signature, so look it
+        // up instead of scanning every candidate (that scan is what made long names time out).
+        if (empty($remainingPatternTokenPositions)) {
+            $id = $nextTokenTargetTokenSignatures['idsByLetterCountsKey'][self::letterCountsKey($remainingTargetLetterCountsNeeded)] ?? null;
+            if ($id !== null) {
+                $selectedTargetTokenSignatureIds[$pos] = $id;
+                yield $selectedTargetTokenSignatureIds;
+            }
+
+            return;
         }
 
         // Build viable indices by scanning candidates: must contain at least one needed letter and be able to fit
@@ -99,6 +112,22 @@ final class DfsService
                 $nextChosenTargetTokenSignatureIds,
             );
         }
+    }
+
+    /**
+     * Canonical key for a letter multiset, e.g. ['b' => 1, 'a' => 2] => "a2b1".
+     *
+     * @param  array<string,int>  $letterCounts
+     */
+    public static function letterCountsKey(array $letterCounts): string
+    {
+        ksort($letterCounts);
+        $key = '';
+        foreach ($letterCounts as $ch => $n) {
+            $key .= $ch.$n;
+        }
+
+        return $key;
     }
 
     /**

@@ -208,7 +208,8 @@ class FillPatternSignaturesService
      * @return array<int, array{
      *   targetTokenSignatures: array<int, TargetTokenSignature>,
      *   maxLetterCounts: array<string, int>,
-     *   precomputedLetterCounts: array<int, array<string, int>>
+     *   precomputedLetterCounts: array<int, array<string, int>>,
+     *   idsByLetterCountsKey: array<string, int>
      * }>
      */
     private function buildGroupedTargetTokenSignaturesByTokenId(Collection $targetTokenSignatures): array
@@ -231,9 +232,12 @@ class FillPatternSignaturesService
 
             $maxLetterCounts = [];
             $precomputedLetterCounts = [];
+            $idsByLetterCountsKey = [];
             foreach ($targetTokenSignaturesGroup as $i => $targetTokenSignature) {
                 $letterCounts = $targetTokenSignature->tokenSignature->signature->letterCounts();
                 $precomputedLetterCounts[$i] = $letterCounts;
+                // One Token Signature per Signature, so the key is unique within a Token.
+                $idsByLetterCountsKey[DfsService::letterCountsKey($letterCounts)] ??= $targetTokenSignature->id;
                 foreach ($letterCounts as $ch => $n) {
                     $maxLetterCounts[$ch] = max($maxLetterCounts[$ch] ?? 0, $n);
                 }
@@ -243,6 +247,7 @@ class FillPatternSignaturesService
                 'targetTokenSignatures' => $targetTokenSignaturesGroup,
                 'maxLetterCounts' => $maxLetterCounts,
                 'precomputedLetterCounts' => $precomputedLetterCounts,
+                'idsByLetterCountsKey' => $idsByLetterCountsKey,
             ];
         }
 

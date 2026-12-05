@@ -21,18 +21,18 @@ PHPUnit 11. It runs locally under [Laravel Herd](https://herd.laravel.com).
 ## Setup
 
 ```powershell
-composer install
-npm install
-npm run build
-copy .env.example .env
-php artisan key:generate
-php artisan app:rebuild-env
-git config core.hooksPath .githooks
+composer setup
 ```
 
-`app:rebuild-env` clears caches, runs `migrate:fresh` and seeds tokens, words and
-patterns from `resources/`. Re-run it any time you want a clean database. **It wipes
-the local database.**
+`composer setup` installs the PHP and npm dependencies, creates `.env` and an app key
+if they're missing, and creates and seeds `database/database.sqlite` if it doesn't exist
+yet. It also runs any pending migrations, switches on the pre-push hook and the
+`git blame` ignore list, and builds the front end. It's safe to re-run: it never wipes
+existing data.
+
+For a clean database, run `php artisan app:rebuild-env`. It clears caches, runs
+`migrate:fresh` and seeds tokens, words and patterns from `resources/`. **It wipes the
+local database.**
 
 With Herd, the site is served at `http://fun-alter-ego-gram.test`. Without Herd, run
 `composer dev`. It starts the server, a queue worker, log tailing and Vite together.

@@ -14,6 +14,8 @@ class PhraseDto extends Data
         public bool $hasDeferred = false,
         public bool $starred = false,
         public ?int $id = null,
+        /** Another AlterEgo of the same Pattern uses the same words and is shown instead. */
+        public bool $isReordering = false,
     ) {}
 
     /**

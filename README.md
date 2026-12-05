@@ -75,6 +75,7 @@ first takes a zip backup of that folder.
 | `php artisan words:import <dir>` | Import plain-text token word lists |
 | `php artisan token_words:build --save` | Rebuild `resources/token_words` from sources |
 | `php artisan targets:recompute-signatures --dry-run` | Recheck Target Signatures |
+| `php artisan alter-egos:backfill-ordering-keys` | Group AlterEgos made before Reorderings existed (safe to re-run) |
 
 ## Tests and style
 

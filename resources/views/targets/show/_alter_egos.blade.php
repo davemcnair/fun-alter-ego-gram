@@ -17,6 +17,9 @@
             <label class="control-label">
                 <input type="checkbox" x-model="excludeDeferred"> Exclude deferred ({{ $dto->deferredAlterEgosCount }})
             </label>
+            <label class="control-label" title="AlterEgos using the same words as one already shown, in another order">
+                <input type="checkbox" x-model="showReorderings"> Show reorderings ({{ $dto->reorderingsCount }})
+            </label>
         </span>
     </h4>
 

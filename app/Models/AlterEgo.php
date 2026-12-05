@@ -10,6 +10,7 @@ class AlterEgo extends Model
     protected $fillable = [
         'target_signatured_pattern_id',
         'phrase',
+        'ordering_key',
         'starred',
         'isFun',
         'hasBoring',

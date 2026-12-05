@@ -41,6 +41,7 @@ function targetApp(initial) {
         showOnlyFun: false,
         excludeBoring: false,
         excludeDeferred: false,
+        showReorderings: false,
         // Promotion state
         promotingWords: new Set(),
         demotingWords: new Set(),
@@ -67,6 +68,7 @@ function targetApp(initial) {
                     if ('showOnlyFun' in prefs) this.showOnlyFun = prefs.showOnlyFun;
                     if ('excludeBoring' in prefs) this.excludeBoring = prefs.excludeBoring;
                     if ('excludeDeferred' in prefs) this.excludeDeferred = prefs.excludeDeferred;
+                    if ('showReorderings' in prefs) this.showReorderings = prefs.showReorderings;
                 }
             }
 
@@ -77,6 +79,7 @@ function targetApp(initial) {
             this.$watch('showOnlyFun', () => this.savePreferences());
             this.$watch('excludeBoring', () => this.savePreferences());
             this.$watch('excludeDeferred', () => this.savePreferences());
+            this.$watch('showReorderings', () => this.savePreferences());
         },
 
         initRemainderExplorer() {
@@ -447,6 +450,12 @@ function targetApp(initial) {
                 return false;
             }
 
+            // Reorderings (same words as a shown AlterEgo, another order): hidden unless asked
+            // for. A starred one stays visible, since the lead is only re-chosen on reload.
+            if (!this.showReorderings && phrase.isReordering && !phrase.starred) {
+                return false;
+            }
+
             return true;
         },
 
@@ -560,7 +569,8 @@ function targetApp(initial) {
                 showOnlyStarred: this.showOnlyStarred,
                 showOnlyFun: this.showOnlyFun,
                 excludeBoring: this.excludeBoring,
-                excludeDeferred: this.excludeDeferred
+                excludeDeferred: this.excludeDeferred,
+                showReorderings: this.showReorderings
             }));
         },
 

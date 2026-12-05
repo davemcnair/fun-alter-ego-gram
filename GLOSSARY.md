@@ -32,6 +32,10 @@ _Avoid_: template (alone), layout
 The canonical display phrase for one exact filling of a Pattern: hyphenated forename/surname runs, prefix glued to the following surname.
 _Avoid_: result, match, phrase (alone)
 
+**Reordering**:
+An AlterEgo that uses exactly the same Token words as another AlterEgo of the same Pattern, in a different order of its repeated slots (e.g. two surnames swapped). Every ordering is generated and kept; Target show shows one per group (a starred one if any, else the alphabetically first) and hides the rest unless "Show reorderings" is on. Grouped by the AlterEgo's ordering key (its word ids, sorted).
+_Avoid_: reverse, duplicate, permutation
+
 **Target search**:
 Matching a Target's Signature to Token signatures, filling its Patterns, and producing AlterEgos.
 _Avoid_: processTarget, fill pipeline, DFS pipeline
